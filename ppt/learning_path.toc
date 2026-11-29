@@ -1,0 +1,2 @@
+\beamer@sectionintoc {1}{Part 1: Client database / 客户数据库}{3}{0}{1}
+\beamer@sectionintoc {2}{Part 2: AOI fixtures \& tooling / AOI 治具与工装}{9}{0}{2}

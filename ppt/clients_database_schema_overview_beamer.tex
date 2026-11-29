@@ -1,0 +1,246 @@
+% !TeX program = xelatex
+\documentclass[aspectratio=169, 9pt]{beamer}
+
+\usepackage[fontset=none]{ctex}
+\setCJKmainfont{Noto Sans CJK SC}
+\setCJKsansfont{Noto Sans CJK SC}
+\setmainfont{Noto Sans}
+\setsansfont{Noto Sans}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc, shapes.multipart}
+\usepackage{booktabs}
+\usepackage{xcolor}
+
+% Paleta de colores sobria y técnica
+\definecolor{bgGrid}{HTML}{F8FAFC}
+\definecolor{gridLine}{HTML}{E2E8F0}
+\definecolor{navyHeader}{HTML}{1E293B}
+\definecolor{slateBorder}{HTML}{334155}
+\definecolor{cardFill}{HTML}{FFFFFF}
+\definecolor{accentBlue}{HTML}{2563EB}
+\definecolor{accentTeal}{HTML}{0D9488}
+\definecolor{accentRed}{HTML}{DC2626}
+\definecolor{mutedText}{HTML}{64748B}
+\definecolor{highlightFill}{HTML}{EFF6FF}
+
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{}
+
+\setbeamercolor{background canvas}{bg=white}
+
+\begin{document}
+
+\begin{frame}[plain]
+\begin{tikzpicture}[
+    remember picture,
+    overlay,
+    font=\sffamily,
+    % Estilos de nodos
+    colheader/.style={
+        font=\sffamily\bfseries\footnotesize,
+        text=navyHeader,
+        align=center,
+        inner sep=2pt
+    },
+    shardbox/.style={
+        rectangle,
+        draw=slateBorder,
+        line width=0.7pt,
+        fill=cardFill,
+        rounded corners=1.5pt,
+        minimum width=3.9cm,
+        inner xsep=5pt,
+        inner ysep=3pt,
+        align=left,
+        font=\sffamily\scriptsize
+    },
+    activebox/.style={
+        shardbox,
+        draw=accentBlue,
+        line width=1.1pt,
+        fill=highlightFill
+    },
+    finbox/.style={
+        rectangle,
+        draw=slateBorder,
+        line width=0.7pt,
+        fill=cardFill,
+        rounded corners=1.5pt,
+        minimum width=4.3cm,
+        text width=3.95cm,
+        inner xsep=6pt,
+        inner ysep=4pt,
+        align=left,
+        font=\sffamily\scriptsize
+    },
+    connarrow/.style={
+        -{Stealth[length=4.5pt, width=3.5pt]},
+        line width=0.9pt,
+        color=slateBorder
+    },
+    mainarrow/.style={
+        -{Stealth[length=5pt, width=4pt]},
+        line width=1.1pt,
+        color=accentBlue
+    }
+]
+
+% Título Principal
+\node[anchor=north, align=center] (title) at ([yshift=-0.25cm]current page.north) {
+    {\fontsize{13}{15}\selectfont\bfseries\color{navyHeader} CLIENTS DATABASE SCHEMA OVERVIEW (\texttt{clients.db})} \\
+    {\fontsize{10}{12}\selectfont\bfseries\color{slateBorder} 客户数据库架构概述}
+};
+
+% Línea separadora superior
+\draw[color=slateBorder, line width=0.8pt] ([xshift=0.6cm, yshift=-1.28cm]current page.north west) -- ([xshift=-0.6cm, yshift=-1.28cm]current page.north east);
+
+% ==============================================================================
+% ENCABEZADOS DE LAS 3 COLUMNAS
+% ==============================================================================
+\node[colheader] (h1) at ([xshift=2.6cm, yshift=-1.75cm]current page.north west) {
+    TABLES \& REGIONAL SEQUENCE \\
+    \textbf{数据表与区域序列}
+};
+\draw[slateBorder, line width=0.6pt] ([xshift=-1.9cm, yshift=-2pt]h1.south) -- ([xshift=1.9cm, yshift=-2pt]h1.south);
+
+\node[colheader] (h2) at ([yshift=-1.75cm]current page.north) {
+    CORE SCHEMA \& FIELDS \\
+    \textbf{核心架构与字段}
+};
+\draw[slateBorder, line width=0.6pt] ([xshift=-2.3cm, yshift=-2pt]h2.south) -- ([xshift=2.3cm, yshift=-2pt]h2.south);
+
+\node[colheader] (h3) at ([xshift=-2.8cm, yshift=-1.75cm]current page.north east) {
+    FINANCIALS \& TRANSACTIONS (YUNGKU EX.) \\
+    \textbf{财务与交易数据（永库示例）}
+};
+\draw[slateBorder, line width=0.6pt] ([xshift=-2.1cm, yshift=-2pt]h3.south) -- ([xshift=2.1cm, yshift=-2pt]h3.south);
+
+% ==============================================================================
+% COLUMNA 1: TABLES & REGIONAL SEQUENCE
+% ==============================================================================
+\node[activebox, anchor=north] (t_china) at ([yshift=-0.22cm]h1.south) {
+    \textbf{\texttt{suppliers\_china}} \hfill {\color{accentBlue}\textbf{40,830 seq}} \\
+    中国供应商
+};
+
+\node[shardbox, anchor=north] (t_france) at ([yshift=-0.12cm]t_china.south) {
+    \textbf{\texttt{suppliers\_france}} \hfill {\color{mutedText}29,731 seq} \\
+    法国供应商
+};
+
+\node[shardbox, anchor=north] (t_poland) at ([yshift=-0.12cm]t_france.south) {
+    \textbf{\texttt{suppliers\_poland}} \hfill {\color{mutedText}12,106 seq} \\
+    波兰供应商
+};
+
+\node[shardbox, anchor=north] (t_japan) at ([yshift=-0.12cm]t_poland.south) {
+    \textbf{\texttt{suppliers\_japan}} \hfill {\color{mutedText}8,411 seq} \\
+    日本供应商
+};
+
+\node[shardbox, anchor=north] (t_other) at ([yshift=-0.12cm]t_japan.south) {
+    \textbf{\texttt{suppliers\_other}} \hfill {\color{mutedText}400 seq} \\
+    其他供应商
+};
+
+\node[shardbox, anchor=north] (t_emiratos) at ([yshift=-0.12cm]t_other.south) {
+    \textbf{\texttt{suppliers\_emiratos}} \hfill {\color{mutedText}138 seq} \\
+    阿联酋供应商
+};
+
+\node[shardbox, anchor=north] (t_lux) at ([yshift=-0.12cm]t_emiratos.south) {
+    \textbf{\texttt{suppliers\_luxembourg}} \hfill {\color{mutedText}87 seq} \\
+    卢森堡供应商
+};
+
+\node[shardbox, anchor=north] (t_seq) at ([yshift=-0.12cm]t_lux.south) {
+    \textbf{\texttt{sqlite\_sequence}} \hfill {\color{mutedText}7 tables} \\
+    系统序列元数据表
+};
+
+% ==============================================================================
+% COLUMNA 2: CORE SCHEMA & FIELDS (TABLA ESTRUCTURADA)
+% ==============================================================================
+\node[
+    rectangle,
+    draw=slateBorder,
+    line width=0.9pt,
+    fill=cardFill,
+    rounded corners=2pt,
+    inner sep=0pt,
+    anchor=north
+] (core_table) at ([yshift=-0.22cm]h2.south) {
+    \begin{tabular}{@{}p{3.6cm}r@{}}
+        \multicolumn{2}{@{}c@{}}{\colorbox{navyHeader}{\parbox{4.75cm}{\centering\vspace{3pt}\color{white}\bfseries\small\texttt{suppliers}\vspace{3pt}}}} \\
+        \midrule
+        \hspace{4pt}\textbf{\texttt{id}} \quad {\scriptsize ID / 标识码} & {\scriptsize\texttt{[PK, \#]}}\hspace{4pt} \\[2pt]
+        \midrule
+        \hspace{4pt}\textbf{\texttt{supplier\_id}} \quad {\scriptsize 供应商ID} & {\scriptsize\texttt{[FK]}}\hspace{4pt} \\[2pt]
+        \midrule
+        \hspace{4pt}\textbf{\texttt{country}} \quad {\scriptsize 国家/区域} & {\scriptsize\texttt{[abc]}}\hspace{4pt} \\
+        \hspace{4pt}{\scriptsize\color{mutedText}e.g., CHN} & \\[2pt]
+        \midrule
+        \hspace{4pt}\textbf{\texttt{name}} \quad {\scriptsize 企业名称: Yungku} & {\scriptsize\texttt{[abc]}}\hspace{4pt} \\
+        \hspace{4pt}{\scriptsize Shenzhen Yungku precision jig Co.,LTD} & \\
+        \hspace{4pt}{\scriptsize 深圳永库精密治具有限公司} & \\[2pt]
+        \midrule
+        \hspace{4pt}\textbf{\texttt{po\_email}} \quad {\scriptsize 采购邮箱} & {\scriptsize\texttt{[TEXT]}}\hspace{4pt} \\
+        \hspace{4pt}{\scriptsize\texttt{email=liu.mj@yungku.com}} & \\[3pt]
+    \end{tabular}
+};
+
+% ==============================================================================
+% COLUMNA 3: FINANCIALS & TRANSACTIONS
+% ==============================================================================
+\node[finbox, anchor=north] (f_90d) at ([yshift=-0.22cm]h3.south) {
+    \textbf{\texttt{spent\_last\_90\_days}} \hfill {\scriptsize\texttt{[REAL \#]}} \\
+    近90天支出 \hfill {\small\bfseries\color{accentRed}97,279.19}
+};
+
+\node[finbox, anchor=north] (f_12m) at ([yshift=-0.18cm]f_90d.south) {
+    \textbf{\texttt{spent\_last\_12\_months}} \hfill {\scriptsize\texttt{[REAL \#]}} \\
+    近12个月支出 \hfill {\small\bfseries\color{accentRed}611,384.98}
+};
+
+\node[finbox, anchor=north] (f_3y) at ([yshift=-0.18cm]f_12m.south) {
+    \textbf{\texttt{spent\_last\_3\_years}} \hfill {\scriptsize\texttt{[REAL \#]}} \\
+    近3年支出 \hfill {\small\bfseries\color{accentRed}1,170,432.32}
+};
+
+\node[finbox, anchor=north] (f_addr) at ([yshift=-0.18cm]f_3y.south) {
+    \textbf{\texttt{address}} \hfill {\scriptsize\texttt{[TEXT]}} \\
+    {\scriptsize 地址: 华美嘉阳工业园4栋} \\
+    {\tiny\color{slateBorder}4 BUILDING, INSTRUMENT JIA YANG INDUSTRIAL PARK, HUAMI}
+};
+
+% ==============================================================================
+% FLECHAS DE CONEXIÓN (SOLO SUPPLIERS_CHINA Y CAMPOS FINANCIEROS)
+% ==============================================================================
+% Flecha de suppliers_china hacia la tabla core
+\draw[mainarrow] (t_china.east) -- ++(0.35,0) |- ([yshift=-0.65cm]core_table.north west);
+
+% Flechas desde la tabla core hacia los campos financieros y dirección
+\draw[connarrow] ([yshift=0.55cm]core_table.east) -- ++(0.35,0) |- (f_90d.west);
+\draw[connarrow] ([yshift=0.35cm]core_table.east) -- ++(0.45,0) |- (f_12m.west);
+\draw[connarrow] ([yshift=0.15cm]core_table.east) -- ++(0.45,0) |- (f_3y.west);
+\draw[connarrow] ([yshift=-0.05cm]core_table.east) -- ++(0.35,0) |- (f_addr.west);
+
+% ==============================================================================
+% LEYENDA INFERIOR (SIN EMOJIS, SÍMBOLOS TÉCNICOS)
+% ==============================================================================
+\draw[color=gridLine, line width=0.8pt] ([xshift=0.6cm, yshift=0.68cm]current page.south west) -- ([xshift=-0.6cm, yshift=0.68cm]current page.south east);
+
+\node[anchor=south, font=\sffamily\scriptsize, text=navyHeader] at ([yshift=0.18cm]current page.south) {
+    \textbf{\texttt{[PK]}} Primary Key (主键) \hspace{1.2cm}
+    \textbf{\texttt{[FK]}} Foreign Key (外键) \hspace{1.2cm}
+    \textbf{\texttt{[\# / abc]}} Data Type (数据类型) \hspace{1.2cm}
+    {\color{accentBlue}\rule[2pt]{12pt}{1.2pt}} Active Table Shard (当前示例分片)
+};
+
+\end{tikzpicture}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,449 @@
+% !TeX program = xelatex
+\documentclass[aspectratio=169]{beamer}
+
+\usepackage[fontset=none]{ctex}
+\setCJKmainfont{Microsoft YaHei}
+\setCJKsansfont{Microsoft YaHei}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+
+% Misma paleta que client_data_overview.pdf
+\definecolor{navyHeader}{HTML}{1E293B}
+\definecolor{accentBlue}{HTML}{2563EB}
+\definecolor{accentTeal}{HTML}{0D9488}
+\definecolor{accentRed}{HTML}{DC2626}
+\definecolor{mutedText}{HTML}{64748B}
+\setbeamercolor{structure}{fg=accentBlue}
+\setbeamercolor{palette primary}{bg=navyHeader,fg=white}
+\setbeamercolor{palette secondary}{bg=accentBlue,fg=white}
+\setbeamercolor{palette tertiary}{bg=navyHeader,fg=white}
+\setbeamercolor{frametitle}{bg=navyHeader,fg=white}
+\setbeamercolor{title}{bg=navyHeader,fg=white}
+\setbeamercolor{block title}{bg=accentBlue,fg=white}
+\setbeamercolor{block body}{bg=accentBlue!6}
+
+\newcommand{\zh}[1]{{\color{mutedText}#1}}
+
+\graphicspath{{./}{../}}
+
+\title[Learning Path / 学习路线]{Learning Path at YUNGKU\\我在 YUNGKU 的学习路线}
+\subtitle{Fixture \& Tooling Sales --- Europe / 欧洲治具与工装销售}
+\author[Europe Sales / 欧洲销售]{Europe Sales / 欧洲销售}
+\institute[YUNGKU]{YUNGKU · Dongguan 东莞 \& Shenzhen 深圳}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Roadmap / 路线图}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Part 1 · My client database\\第一部分 · 我的客户数据库}
+        \begin{itemize}
+          \item What \texttt{clients.db} contains \\ \zh{数据库包含的内容}
+          \item Benchmark: YUNGKU vs.\ Dongguan \\ \zh{对标：YUNGKU 与东莞供应商}
+          \item Tailored marketing per company \\ \zh{为每家企业定制营销方案}
+          \item What I need to start selling \\ \zh{开始销售前我需要的支持}
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Part 2 · AOI fixtures \& tooling\\第二部分 · AOI 治具与工装}
+        \begin{itemize}
+          \item Why AOI \\ \zh{为什么选择 AOI}
+          \item Learning goals \\ \zh{学习目标}
+          \item Workshop line \& case study \\ \zh{车间整线与项目案例}
+          \item What AOI can and cannot detect \\ \zh{AOI 能检测与不能检测的内容}
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Part 1: Client database / 客户数据库}
+% =====================================================================
+
+\begin{frame}
+  \centering
+  {\usebeamerfont{title}\usebeamercolor[fg]{structure}
+   Part 1 · My client database\\[0.3em]第一部分 · 我的客户数据库\par}
+  \vspace{1em}
+  \texttt{clients.db} --- SQLite \\
+  \vspace{.2cm}
+
+
+  \includegraphics[width=.6\textwidth]{database.jpg}
+\end{frame}
+
+\begin{frame}{Database at a glance / 数据库概览}
+  \begin{columns}[c]
+    \begin{column}{0.60\textwidth}
+      \footnotesize
+      \setlength{\tabcolsep}{4pt}
+      \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        Country / 国家 & Companies & With email & Active 12m \\
+                      & \zh{企业数} & \zh{有邮箱} & \zh{近12个月活跃} \\
+        \midrule
+        France 法国         & 29,730 &  8,650 & 3,798 \\
+        China 中国          & 20,415 &  5,755 & 2,904 \\
+        Japan 日本          &  8,411 &  1,223 & 1,374 \\
+        Poland 波兰         &  6,053 &  2,219 &   900 \\
+        Luxembourg 卢森堡   &     87 &     17 &    10 \\
+        UAE 阿联酋          &     69 &      8 &     7 \\
+        \midrule
+        \textbf{Total 合计} & \textbf{64,765} & \textbf{17,872} & \textbf{8,993} \\
+        \bottomrule
+      \end{tabular}
+
+      \vspace{0.4em}
+      \scriptsize\zh{Unique companies (duplicates removed). 按企业去重统计。}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \small
+      \begin{block}{Europe focus / 欧洲重点}
+        \textbf{35,870} European companies\\ \zh{欧洲企业}\\[0.3em]
+        \textbf{10,886} with email\\ \zh{有邮箱可直接联系}\\[0.3em]
+        \textbf{4,708} active in the last 12 months\\ \zh{近12个月有交易}
+      \end{block}
+      \vspace{0.3em}
+      \small + 400 named contacts with job titles \\
+      \zh{另有 400 位联系人（含职位）}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Esquema de la base de datos (PDF 16:9 a pantalla completa)
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture, overlay]
+    \node at (current page.center)
+      {\includegraphics[width=\paperwidth]{client_data_overview.pdf}};
+  \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Benchmark: YUNGKU vs.\ Dongguan / 对标：YUNGKU 与东莞供应商}
+  \begin{columns}[c]
+    \begin{column}{0.46\textwidth}
+      \centering
+      % Salida actual de analisis_dongguan.py (carpeta raíz del proyecto)
+      \includegraphics[width=\linewidth,height=0.88\textheight,keepaspectratio]{../ppt/comparacion_dongguan.png}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \footnotesize
+      YUNGKU (Shenzhen) vs.\ 103 Dongguan suppliers.
+      \zh{YUNGKU（深圳）对比 103 家东莞供应商。}
+
+      \vspace{0.4em}
+      \begin{tabular}{@{}lcc@{}}
+        \toprule
+        Period / 期间 & Rank / 排名 & Top \\
+        \midrule
+        Last 3 years 过去3年     & 15 / 104 & 14\% \\
+        Last 12 months 过去12个月 &  9 / 83  & 11\% \\
+        Last 90 days 过去90天     & 12 / 58  & 21\% \\
+        \bottomrule
+      \end{tabular}
+
+      \vspace{0.6em}
+      \begin{block}{Takeaway / 结论}
+        Above the Dongguan mean in every period; over 3 years,
+        about \textbf{17$\times$ the median}.\\
+        \zh{各期间均高于东莞平均值；过去3年约为中位数的 17 倍。}\\[0.15em]
+        
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{From data to tailored marketing / 从数据到定制化营销}
+  \begin{columns}[T]
+    \begin{column}{0.24\textwidth}
+      \begin{block}{1 · Segment\\细分}
+        \small Country, city, spending level, activity.\\
+        \zh{按国家、城市、采购额、活跃度。}
+      \end{block}
+    \end{column}
+    \begin{column}{0.24\textwidth}
+      \begin{block}{2 · Prioritize\\排序}
+        \small Companies active in the last 90 days / 12 months first.\\
+        \zh{优先近90天 / 12个月活跃的企业。}
+      \end{block}
+    \end{column}
+    \begin{column}{0.24\textwidth}
+      \begin{block}{3 · Personalize\\定制}
+        \small One plan and message per company.\\
+        \zh{为每家企业制定方案和信息。}
+      \end{block}
+    \end{column}
+    \begin{column}{0.24\textwidth}
+      \begin{block}{4 · Contact\\联系}
+        \small Purchasing email and phone; track every reply.\\
+        \zh{通过采购邮箱和电话联系，跟进每次回复。}
+      \end{block}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.6em}
+  \centering
+  \textbf{Goal:} a specific marketing plan for each European company.\\
+  \zh{目标：为每家欧洲企业制定专属营销计划。}
+
+  \vspace{0.6em}
+  \begin{beamercolorbox}[wd=0.9\textwidth,sep=5pt,rounded=true]{block body}
+    \small
+    {\bfseries\color{accentTeal} Extra · 开通 LinkedIn Premium 账号} \\
+    Option to set up LinkedIn Premium to publish technical content and connect
+    directly with decision-makers inside target companies. \\
+    {\color{mutedText} 可开通领英高级账号，持续发布专业内容并精准触达目标企业内部关键联系人。}
+  \end{beamercolorbox}
+\end{frame}
+
+\begin{frame}{What I need to start selling / 开始销售前我需要的支持}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \begin{enumerate}
+        \item \textbf{Official company email}\\ \zh{公司官方邮箱}
+        \vspace{0.4em}
+        \item \textbf{Sample signed contracts}\\ \zh{已签合同范本}
+        \vspace{0.4em}
+        \item \textbf{Machine price list}\\ \zh{设备价格表}
+        \vspace{0.4em}
+        \item \textbf{Lead times}\\ \zh{交货周期}
+        \vspace{0.4em}
+        \item \textbf{Commercial terms: payment, warranty, shipping}\\
+              \zh{商务条款：付款、质保、运输}
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \begin{alertblock}{Why / 原因}
+        European customers expect an official address and clear
+        prices, lead times and contracts before they buy.\\[0.3em]
+        \zh{欧洲客户在采购前需要看到官方邮箱，以及明确的价格、交期和合同。}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Part 2: AOI fixtures \& tooling / AOI 治具与工装}
+% =====================================================================
+
+\begin{frame}
+  \centering
+  {\usebeamerfont{title}\usebeamercolor[fg]{structure}
+   Part 2 · AOI fixtures \& tooling\\[0.3em]第二部分 · AOI 治具与工装\par}
+  \vspace{1em}
+  Learning AOI tooling and how to operate a finished machine\\
+  \zh{学习 AOI 治具，以及如何操作已完成的设备}
+\end{frame}
+
+\begin{frame}{Why AOI? / 为什么选择 AOI？}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Hard to sell in Europe / 在欧洲难以推广}
+        Tooling for camera \textbf{active alignment (AA)} or
+        \textbf{fingerprint sensors} for mobile phones: very few
+        companies in Europe make these products.\\[0.3em]
+        \zh{摄像头主动对准（AA）、手机指纹模组等治具：欧洲生产这类产品的企业很少。}
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{AOI: the most versatile / 通用性最强}
+        AOI is used in \textbf{every kind of production process}:
+        automotive, electronics, optics, packaging\ldots\\[0.3em]
+        \zh{几乎所有生产工序都在使用 AOI：汽车、电子、光学、包装……}
+      \end{block}
+    \end{column}
+  \end{columns}
+
+  \vspace{1em}
+  \centering
+  \textbf{Decision:} I focus on AOI tooling --- the largest market I can reach in Europe.\\
+  \zh{决定：专注 AOI 治具 —— 这是我在欧洲能触达的最大市场。}
+\end{frame}
+
+\begin{frame}{Learning goals / 学习目标}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{1 · AOI tooling / AOI 治具}
+        \begin{itemize}
+          \item Product carriers and trays \\ \zh{产品载板与料盘}
+          \item Universal sponge vacuum grippers \\ \zh{通用海绵吸盘}
+          \item Camera and light-source mounting \\ \zh{相机与光源安装支架}
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{2 · Operate a finished machine / 操作成品设备}
+        \begin{itemize}
+          \item Start, stop, button panel, tri-colour light \\ \zh{启停、按钮面板、三色灯}
+          \item Product changeover \\ \zh{产品换型}
+          \item Reading results and handling NG parts \\ \zh{读取检测结果与处理 NG 产品}
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.8em}
+  \centering
+  So I can demonstrate the machines and answer technical questions from European customers.\\
+  \zh{以便向欧洲客户演示设备并回答技术问题。}
+\end{frame}
+
+\begin{frame}{Workshop line / 车间在制整线}
+  \centering
+  {\bfseries\small\color{navyHeader} In-Line Continuous Inspection Line (3 Workshop Units) / 流水线连续检测整线（在制三台）}
+
+  \vspace{0.6em}
+  \begin{tikzpicture}[
+      font=\sffamily,
+      machinecard/.style={
+        rectangle, draw=accentBlue, line width=0.8pt, fill=accentBlue!6,
+        rounded corners=2pt, text width=4.1cm, minimum height=3.4cm,
+        inner sep=5pt, align=left, font=\sffamily\scriptsize, anchor=north
+      },
+      flowarrow/.style={-{Stealth[length=5pt]}, line width=1.2pt, draw=accentTeal}
+    ]
+    \node[machinecard] (m1) at (0,0) {
+      {\bfseries\color{navyHeader} 1. \texttt{SZFL-XA12-V1}}\\
+      {\bfseries\color{navyHeader} Auto Loader Machine (上料机)}\\[3pt]
+      Automated rail feeding via pneumatic actuators, grippers \& vacuum cups.\\
+      {\color{mutedText} 气动夹爪与吸盘自动轨道连续上料。}\\[3pt]
+      {\tiny\color{mutedText} \textbf{Team / 团队:} Huang Zongbin (Struct.), Zheng Zixiao (Elec.), Wang Guimeng / Wan Wei (Assy.)}
+    };
+    \node[machinecard] (m2) at (4.9,0) {
+      {\bfseries\color{navyHeader} 2. \texttt{AOI02-V1}}\\
+      {\bfseries\color{navyHeader} Appearance Inspection Unit A (流道外观检测设备A)}\\[3pt]
+      Industrial cameras + LED lighting: scratches, dust, burrs \& glue defects.\\
+      {\color{mutedText} 工业相机与 LED 光源检测划痕、灰尘、毛刺及溢胶。}\\[3pt]
+      {\tiny\color{mutedText} \textbf{Team / 团队:} Ye Linchao (Struct.), Lu Jiaqing (Elec.), Yang Yong (Assy.)}
+    };
+    \node[machinecard] (m3) at (9.8,0) {
+      {\bfseries\color{navyHeader} 3. \texttt{AOI02-V1}}\\
+      {\bfseries\color{navyHeader} Appearance Inspection Unit B (流道外观检测设备B)}\\[3pt]
+      Series optical inspection of secondary faces/angles to prevent bottlenecks.\\
+      {\color{mutedText} 串联检测其余面与角度，避免产线节拍瓶颈。}\\[3pt]
+      {\tiny\color{mutedText} \textbf{Team / 团队:} Huang Zongbin (Struct.), Lu Jiaqing (Elec.), Yang Yong (Assy.)}
+    };
+    \draw[flowarrow] (m1.east) -- (m2.west);
+    \draw[flowarrow] (m2.east) -- (m3.west);
+  \end{tikzpicture}
+
+  \vspace{0.6em}
+  \begin{beamercolorbox}[wd=0.95\textwidth,sep=4pt,rounded=true,center]{block body}
+    \centering\footnotesize\color{navyHeader}
+    \textbf{Schedule / 排期:} Materials (物料): \textbf{11/14} \quad|\quad
+    Shipment (发货): \textbf{12/25} \quad|\quad Qty: \textbf{1 unit each}
+  \end{beamercolorbox}
+\end{frame}
+
+\begin{frame}{Case study: AOI packaging line V4 / 项目案例：AOI 包装线体 V4}
+  \begin{columns}[c]
+    \begin{column}{0.62\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{aoi_flow.jpg}\\[0.2em]
+      {\tiny\color{mutedText} Source / 来源：法雷奥 AOI 包装线体方案书 V4.0 (2026-11-09)}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \footnotesize
+      \textbf{Customer / 客户:} Valeo 法雷奥\\
+      \textbf{Products / 产品:} 8 automotive camera modules\\
+      \zh{8 款汽车摄像头模组}\\[0.4em]
+      \textbf{Flow / 流程:} AGV $\to$ loader $\to$ AOI A $\to$ AOI B $\to$ unloader $\to$ counting camera $\to$ packing\\
+      \zh{AGV $\to$ 上料机 $\to$ AOI A $\to$ AOI B $\to$ 下料机 $\to$ 计数相机 $\to$ 人工打包}\\[0.4em]
+      \textbf{Size / 尺寸:} 6480 $\times$ 2000 $\times$ 2000 mm\\[0.4em]
+      \textbf{Output / 产能:} UPH 360, CT $\le$ 10 s per station\\
+      \zh{单工站节拍不超过 10 秒}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Inspection stations / 检测工位}
+  \begin{columns}[c]
+    \begin{column}{0.50\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{aoi_stations.jpg}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \scriptsize
+      \textbf{Unit A / 设备A:} front, back, long side, short side\\
+      \zh{正面、背面、长边、宽边}\\[0.2em]
+      \textbf{Unit B / 设备B:} PIN seat, PIN 2D, PIN height 3D, lens, NG conveyor\\
+      \zh{PIN 针座、PIN 2D、PIN 高度 3D、镜头、NG 流道}
+
+      \vspace{0.5em}
+      \setlength{\tabcolsep}{3pt}
+      \begin{tabular}{@{}lccc@{}}
+        \toprule
+        Station / 工位 & FOV (mm) & mm/pixel & Time \\
+        \midrule
+        Exterior 外观   & 146 $\times$ 146 & 0.0285 & $\le$ 2 s \\
+        Lens 镜头       & 26 $\times$ 22   & 0.0106 & $\le$ 2 s \\
+        PIN 2D          & 43 $\times$ 31   & 0.0104 & $\le$ 2 s \\
+        PIN 3D          & ---              & 0.03   & $\le$ 4 s \\
+        \bottomrule
+      \end{tabular}
+
+      \vspace{0.4em}
+      Universal carriers and sponge grippers fit all 8 products.\\
+      \zh{通用载板与海绵吸盘兼容 8 款产品。}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{What AOI can and cannot detect / AOI 能检测与不能检测的内容}
+  \centering
+  \includegraphics[width=0.62\textwidth]{aoi_pin_results.jpg}\\[-0.2em]
+  {\tiny\color{mutedText} PIN 2D: OK / 歪斜 skewed / 缺失 missing}
+
+  \vspace{0.4em}
+  \scriptsize
+  \begin{columns}[T]
+    \begin{column}{0.31\textwidth}
+      \begin{block}{Detectable / 可检测}
+        PIN skewed or missing (top $\ge$ 0.3 mm², offset $>$ 0.5 mm)\\
+        PIN height $\pm$0.3 mm\\
+        Lens surface scratches\\
+        Missing label characters
+      \end{block}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \begin{exampleblock}{Risky / 有风险}
+        Housing damage\\
+        Foreign matter on housing\\
+        \zh{外壳破损、主壳异物：容易过杀或漏检}
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \begin{alertblock}{Not detectable / 无法检测}
+        Missing lens glue, lens deformation, rear-cover dents,
+        label bubbles, QR-code defects, missing screws
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.3em}
+  \footnotesize
+  \textbf{Sales lesson:} confirm feasibility with the vision team before promising a result.
+  \zh{销售要点：承诺之前先与视觉团队确认可行性。}
+\end{frame}
+
+\begin{frame}{谢谢 / Thank you}
+  \centering
+  感谢观看！\\[0.5em]
+  Thank you for watching!
+\end{frame}
+
+\end{document}
