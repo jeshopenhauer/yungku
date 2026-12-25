@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="zh" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -43,7 +43,7 @@
     padding:12px 20px; border-bottom:1px solid var(--line); background:var(--panel);
   }
   .brand{display:flex; align-items:center; gap:12px; margin-right:auto; min-width:260px;}
-  .brand img.logo{height:40px; width:auto; display:block; background:#fff; border-radius:6px; padding:2px;}
+  .brand img.logo{height:56px; width:auto; display:block; background:#fff; border-radius:6px; padding:2px;}
   .brand .txt{display:flex; flex-direction:column;}
   .brand h1{font-size:17px; margin:0; letter-spacing:.02em;}
   .brand .sub{font-size:11.5px; color:var(--muted); font-family:var(--mono);}
@@ -235,7 +235,7 @@
   <style>
     .plant{display:flex; flex-direction:column; gap:10px;}
     .line{
-      display:flex; align-items:stretch; gap:0; overflow-x:auto; padding-bottom:6px; padding-top:18px;
+      display:flex; align-items:stretch; gap:0; overflow-x:auto; padding-bottom:80px; padding-top:10px;
       scrollbar-width:none; -ms-overflow-style:none; /* keep it scrollable (drag/trackpad/shift+wheel), hide the bar itself */
       cursor:grab;
     }
@@ -246,27 +246,15 @@
       padding:10px 6px; border:1px solid var(--line); border-radius:10px; background:var(--bg);
       position:relative;
     }
-    .node.lift{width:84px;}
     .node .ttl{font-size:10.5px; font-weight:700; text-align:center; line-height:1.2;}
     .node .sub{font-size:9.5px; color:var(--muted); text-align:center;}
-    .belt{flex:none; width:26px; align-self:center; height:4px; background:
-       repeating-linear-gradient(90deg, var(--muted) 0 8px, transparent 8px 16px);
-       background-size:32px 4px;
-    }
-    .belt.live{animation: belt-run 0.6s linear infinite;}
-    @keyframes belt-run{ from{background-position:0 0;} to{background-position:-32px 0;} }
+    /* Just a flex spacer now -- no visible dashes anywhere any more, the
+       dots alone carry the "flow" without a drawn line crossing them. */
+    .belt{flex:none; width:26px; align-self:center;}
     .cam{width:22px; height:16px; border-radius:3px 3px 6px 6px; background:var(--ink); position:relative;}
     .cam::after{content:""; position:absolute; left:50%; bottom:-4px; width:6px; height:6px; border-radius:50%;
        background:var(--muted); transform:translateX(-50%);}
     .cam.flash::after{background:#fde68a; box-shadow:0 0 10px 4px #fde68a;}
-    .pallet{
-      width:72px; height:30px; border-radius:6px; background:var(--panel); border:2px solid var(--idle);
-      display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-size:10px;
-      transition: border-color .2s ease, background .2s ease;
-    }
-    .pallet.ng{border-color:var(--danger); background:color-mix(in srgb, var(--danger) 12%, var(--panel));}
-    .pallet.ok{border-color:var(--ok);}
-    .pallet.empty{visibility:hidden;}
     .state-pill{
       font-size:9.5px; font-weight:700; padding:2px 7px; border-radius:999px; color:#fff; background:var(--idle);
     }
@@ -277,28 +265,44 @@
     .vac{font-size:9.5px; color:var(--muted); display:flex; align-items:center; gap:4px;}
     .vac .d{width:7px; height:7px; border-radius:50%; background:var(--idle);}
     .vac.on .d{background:var(--accent2); box-shadow:0 0 4px var(--accent2);}
+    .forceRow{display:flex; gap:5px; width:100%; justify-content:center;}
     .forceBtn{
-      font-size:9px; padding:2px 6px; border-radius:6px; border:1px solid var(--line);
-      background:transparent; color:var(--muted); cursor:pointer;
+      font-size:11px; padding:2px 0; width:26px; border-radius:6px; border:1px solid var(--line);
+      background:transparent; color:var(--muted); cursor:pointer; line-height:1.4;
     }
-    .forceBtn.armed{border-color:var(--danger); color:var(--danger); font-weight:700;}
-    .node.exitstack{width:100px; justify-content:center; gap:7px; padding:8px 5px;}
-    .exitbox{width:100%; border-radius:8px; border:1.5px solid var(--line); padding:6px 4px; text-align:center;}
+    .forceBtn.good{color:var(--ok); border-color:color-mix(in srgb, var(--ok) 55%, var(--line));}
+    .forceBtn.good.armed{background:var(--ok); color:#fff; border-color:var(--ok); font-weight:700;}
+    .forceBtn.bad{color:var(--danger); border-color:color-mix(in srgb, var(--danger) 55%, var(--line));}
+    .forceBtn.bad.armed{background:var(--danger); color:#fff; border-color:var(--danger); font-weight:700;}
+    .plantHead{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;}
+    .plantHead h2{margin:0;}
+    .jogRow{display:flex; align-items:center; gap:7px; font-size:11px; color:var(--muted);}
+    .jogBtn{
+      font-size:14px; font-weight:700; padding:4px 11px; border-radius:8px; border:1px solid var(--line);
+      background:var(--bg); color:var(--ink); cursor:pointer;
+    }
+    .jogBtn:disabled{opacity:.35; cursor:not-allowed;}
+    .jogBtn:active:not(:disabled){transform:translateY(1px);}
+    /* The exit node in the row is now just an invisible spacer: it reserves
+       a column after Station 4 so the row has somewhere to scroll to, and
+       anchors the exitCluster's x position. G/NG themselves are NOT flex
+       children of the row any more -- see .exitCluster below -- because
+       tying them to the row's own (tall) height is what made G sit so high
+       up. */
+    .node.exitstack{width:108px; border:none; background:transparent; padding:0;}
+    /* G and NG as one floating cluster, positioned by JS (positionExitCluster())
+       so that the MIDPOINT between the two sits on the same rail the dots
+       travel on -- not either box's own top or bottom. */
+    .exitCluster{position:absolute; display:flex; flex-direction:column; align-items:center; gap:10px; width:108px; z-index:5;}
+    .exitbox{width:100%; text-align:center; display:flex; flex-direction:column; align-items:center; gap:1px;
+       border-radius:8px; padding:5px 4px;}
+    .exitbox .arrow{font-size:13px; line-height:1;}
     .exitbox .ttl{font-size:10px; font-weight:700; line-height:1.2;}
-    .exitbox .sub{font-size:8.5px; color:var(--muted); margin-top:2px;}
-    .exitbox.good{border-color:var(--ok); color:var(--ok);}
+    .exitbox .sub{font-size:8.5px; color:var(--muted);}
+    .exitbox.good{border:1.5px solid var(--ok); color:var(--ok);}
     .exitbox.good.flash{background:color-mix(in srgb, var(--ok) 18%, var(--bg));}
-    .exitbox.bad{border-color:var(--danger); color:var(--danger);}
+    .exitbox.bad{border:1.5px solid var(--danger); color:var(--danger); font-weight:700;}
     .exitbox.bad.active{background:color-mix(in srgb, var(--danger) 12%, var(--bg)); box-shadow:0 0 8px color-mix(in srgb, var(--danger) 40%, transparent);}
-    .retloop{
-      margin-top:4px; border-top:1px dashed var(--line); padding-top:8px;
-      display:flex; align-items:center; gap:8px; font-size:10.5px; color:var(--muted); overflow:hidden; position:relative; height:20px;
-    }
-    .retloop .track{position:absolute; left:0; right:0; top:8px; height:2px;
-       background:repeating-linear-gradient(90deg, var(--line) 0 10px, transparent 10px 20px);}
-    .retloop .track.live{animation: belt-run-rev 0.9s linear infinite;}
-    @keyframes belt-run-rev{ from{background-position:0 0;} to{background-position:20px 0;} }
-    .retloop b{position:relative; background:var(--panel); padding-right:8px;}
     .plant{position:relative;}
     .line{position:relative;}
     .token{
@@ -312,15 +316,17 @@
     .token.carrier{background:var(--muted); opacity:.8; width:9px; height:9px;}
   </style>
   <section class="card plant">
-    <h2 data-i18n="plantTitle">产线视图 — 顶针座 → 顶针 → 高度/3D → 镜头 → 打包</h2>
-
-    <div class="line" id="mainLine">
-      <!-- built by JS: lift1, 4 stations, G/NG exit classifier, lift2 -->
+    <div class="plantHead">
+      <h2 data-i18n="plantTitle">产线视图 — 顶针座 → 顶针 → 高度/3D → 镜头 → 打包</h2>
+      <div class="jogRow">
+        <button class="jogBtn" id="jogBack" title="Retroceder línea / Jog line back">◀</button>
+        <span data-i18n="jogLbl">手动点动</span>
+        <button class="jogBtn" id="jogFwd" title="Avanzar línea / Jog line forward">▶</button>
+      </div>
     </div>
 
-    <div class="retloop">
-      <div class="track" id="retTrack"></div>
-      <b data-i18n="retLoop">↩ 底层回流流道 — 空托盘返回至1号升降机</b>
+    <div class="line" id="mainLine">
+      <!-- built by JS: 4 stations, G/NG exit classifier, flow rail -->
     </div>
   </section>
 
@@ -423,7 +429,6 @@ const I18N = {
     mainPower:'总电源', lighting:'照明', toggle:'切换', pc1hb:'PC1 (2D) 心跳', pc2hb:'PC2 (3D) 心跳',
     plantTitle:'产线视图 — 顶针座 → 顶针 → 高度/3D → 镜头 → 打包',
     exitGoodTtl:'G 良品', exitNgTtl:'NG 不良品',
-    retLoop:'↩ 底层回流流道 — 空托盘返回至1号升降机',
     visionPcs:'视觉主机', pc1ttl:'PC1 — 2D视觉', pc2ttl:'PC2 — 3D视觉', eventLog:'事件日志',
     pause:'⏸ 暂停', pauseOn:'▶ 继续', reloadSim:'↺ 重置仿真', speedLbl0:'速度',
     forceHint:'点击某工位的\u201c强制NG\u201d可让它的下一件产品判为不良 — 这和在真实PLC上强制 Modbus 结果字一样。随机也会有约12%的自然不良率。',
@@ -431,7 +436,7 @@ const I18N = {
     running:'运行中', stopped:'已停止', mode:'模式：', auto:'自动', manual:'手动',
     estopTrip:'按下急停', estopRel:'旋转复位',
     hintEstop:'急停已触发：复位/启动暂时无效。先再按一次 E-STOP 解除急停，然后按复位，最后按启动。',
-    forceNg:'强制NG', armed:'已启用 ✕',
+    jogLbl:'手动点动',
     entryIdle:'入口 — 空闲', entryBusy:'入口 — 运行中', exitIdle:'出口 — 空闲', exitBusy:'出口 — 运行中',
     lift1:'1号升降机', lift2:'2号升降机',
     idleWord:'空闲', diverting:'分流中…', packedLabel:(n)=>'计数相机 · 已打包 '+n,
@@ -457,7 +462,6 @@ const I18N = {
     mainPower:'MAIN POWER', lighting:'LIGHTING', toggle:'toggle', pc1hb:'PC1 (2D) heartbeat', pc2hb:'PC2 (3D) heartbeat',
     plantTitle:'Plant view — PIN-socket → PIN → Height/3D → Lens → pack',
     exitGoodTtl:'G Good', exitNgTtl:'NG Reject',
-    retLoop:'↩ Lower return channel — empty pallets recirculate to Lift #1',
     visionPcs:'Vision PCs', pc1ttl:'PC1 — 2D VISION', pc2ttl:'PC2 — 3D VISION', eventLog:'Event log',
     pause:'⏸ Pause', pauseOn:'▶ Resume', reloadSim:'↺ Reset simulation', speedLbl0:'Speed',
     forceHint:'Click a station\u2019s \u201cForce NG\u201d to fail its next part — exactly like forcing the Modbus result word on the real PLC. About 12% also fail at random on their own.',
@@ -465,7 +469,7 @@ const I18N = {
     running:'RUNNING', stopped:'STOPPED', mode:'MODE: ', auto:'AUTO', manual:'MANUAL',
     estopTrip:'Press to trip', estopRel:'Pull to release',
     hintEstop:'E-Stop is tripped: Reset/Start won\u2019t do anything yet. Press E-STOP again to release it, then Reset, then Start.',
-    forceNg:'Force NG', armed:'Armed ✕',
+    jogLbl:'Manual jog',
     entryIdle:'entry — idle', entryBusy:'entry — busy', exitIdle:'exit — idle', exitBusy:'exit — busy',
     lift1:'LIFT #1', lift2:'LIFT #2',
     idleWord:'idle', diverting:'diverting…', packedLabel:(n)=>'Counted · '+n+' packed',
@@ -499,6 +503,17 @@ const CONST = {
   PICK_CONFIRM_T: 1, PRESENT_MOTION_T: 3, SETTLE_T: 2, CAPTURE_T: 1,
   RESULT_T: 2, PLACE_MOTION_T: 3, LIFT_T: 5, DIVERT_T: 4, NG_PROBABILITY: 0.12,
 };
+// Real stations don't all take exactly the same time: Station 3 (Height/3D)
+// is a genuine 3D scan, so it settles and processes its result slower than
+// the three 2D stations. Every station also gets a little per-cycle random
+// variation of its own (vacuum pick confirmation, vision processing jitter),
+// so the four almost never land on DONE at exactly the same tick. Main
+// (06_OB1_Main.scl / FB_Transport) only advances once ALL FOUR report
+// StationReady — that AND-gate was already correct, it just never visibly
+// had to wait for anything because every station used to run in lockstep.
+const STATION_EXTRA_SETTLE = [0, 0, 2, 0];
+const STATION_EXTRA_RESULT = [0, 0, 1, 0];
+function stationJitter(){ return (Math.random() < 0.35) ? 1 : 0; }
 
 function makeState(){
   return {
@@ -506,7 +521,7 @@ function makeState(){
     autoMode:true, running:false, resetPressed:false, startPressed:false, stopPressed:false,
     lift1Busy:0, lift2Busy:0, diverterBusy:0, pendingDivert:null,
     counts:{ok:0, ng:0}, triggerCount:0, runningMs:0,
-    forcedNg:[false,false,false,false],
+    forcedNg:[false,false,false,false], forcedGood:[false,false,false,false],
     slots:[null,null,null,null], nextPalletId:1, prevAdvanceCond:false, log:[],
   };
 }
@@ -532,19 +547,32 @@ function tick(S){
     switch(slot.state){
       case 'IDLE': if(S.running){slot.state='PICKING'; slot.t=0;} break;
       case 'PICKING': if(slot.t>=CONST.PICK_CONFIRM_T){slot.state='PRESENTING'; slot.t=0;} break;
-      case 'PRESENTING': if(slot.t>=CONST.PRESENT_MOTION_T){slot.state='SETTLING'; slot.t=0;} break;
-      case 'SETTLING':
-        if(slot.t>=CONST.SETTLE_T){slot.state='TRIGGERED'; slot.t=0; slot.flash=true; S.triggerCount++;}
+      case 'PRESENTING':
+        if(slot.t>=CONST.PRESENT_MOTION_T){
+          slot.state='SETTLING'; slot.t=0;
+          slot.settleNeed = CONST.SETTLE_T + STATION_EXTRA_SETTLE[i] + stationJitter();
+        }
         break;
-      case 'TRIGGERED': slot.flash=false; if(slot.t>=CONST.CAPTURE_T){slot.state='RESULT_WAIT'; slot.t=0;} break;
+      case 'SETTLING':
+        if(slot.t>=slot.settleNeed){slot.state='TRIGGERED'; slot.t=0; slot.flash=true; S.triggerCount++;}
+        break;
+      case 'TRIGGERED':
+        slot.flash=false;
+        if(slot.t>=CONST.CAPTURE_T){
+          slot.state='RESULT_WAIT'; slot.t=0;
+          slot.resultNeed = CONST.RESULT_T + STATION_EXTRA_RESULT[i] + stationJitter();
+        }
+        break;
       case 'RESULT_WAIT':
-        if(slot.t>=CONST.RESULT_T){
+        if(slot.t>=slot.resultNeed){
           const forced = S.forcedNg[i];
-          const isNg = forced || (Math.random() < CONST.NG_PROBABILITY);
+          const forcedG = S.forcedGood[i];
+          const isNg = forced || (!forcedG && Math.random() < CONST.NG_PROBABILITY);
           slot.lastResult = isNg ? 'NG' : 'OK';
           if(isNg) slot.pallet.ngCum = true;
           if(forced) S.forcedNg[i] = false;
-          S.log.push({type:'result', station:i+1, result:slot.lastResult, forced});
+          if(forcedG) S.forcedGood[i] = false;
+          S.log.push({type:'result', station:i+1, result:slot.lastResult, forced: forced||forcedG});
           slot.state='PLACING'; slot.t=0;
         }
         break;
@@ -581,6 +609,48 @@ function tick(S){
     }
   }
   if(S.log.length>50) S.log.splice(0, S.log.length-50);
+}
+
+// ===================================================================
+// Manual jog -- only meaningful in Manual mode (tick()'s own advance never
+// fires there, since S.running is forced false whenever !S.autoMode -- see
+// above). These are operator actions, not timed ticks: Advance resolves
+// whatever is still unclassified using Force Good/NG (or, failing that, a
+// random roll, same as Auto) THEN shifts; Retreat just shifts back, since
+// nothing is "finished" by going backwards.
+// ===================================================================
+function manualResolve(S, i){
+  const slot = S.slots[i];
+  if(!slot || slot.state==='DONE') return;
+  const forced = S.forcedNg[i];
+  const forcedG = S.forcedGood[i];
+  const isNg = forced || (!forcedG && Math.random() < CONST.NG_PROBABILITY);
+  slot.lastResult = isNg ? 'NG' : 'OK';
+  if(isNg) slot.pallet.ngCum = true;
+  if(forced) S.forcedNg[i] = false;
+  if(forcedG) S.forcedGood[i] = false;
+  S.log.push({type:'result', station:i+1, result:slot.lastResult, forced: forced||forcedG});
+  slot.state = 'DONE'; slot.t = 0;
+  S.triggerCount++;
+}
+
+function manualJogForward(S){
+  for(let i=0;i<4;i++) manualResolve(S, i);
+  const exiting = S.slots[3];
+  S.slots[3]=S.slots[2]; S.slots[2]=S.slots[1]; S.slots[1]=S.slots[0];
+  S.slots[0] = {state:'IDLE', t:0, pallet:spawnPallet(S)};
+  for(let i=1;i<4;i++){ if(S.slots[i]){ S.slots[i].state='IDLE'; S.slots[i].t=0; S.slots[i].lastResult=null; } }
+  if(exiting){
+    if(exiting.pallet.ngCum){ S.counts.ng++; S.log.push({type:'reject', id:exiting.pallet.id}); }
+    else { S.counts.ok++; S.log.push({type:'pack', id:exiting.pallet.id}); }
+  }
+}
+
+function manualJogBackward(S){
+  // the pallet at slot 0 simply goes back out before Station 1 -- it was
+  // never classified or counted, so there is nothing to undo for it
+  S.slots[0] = S.slots[1]; S.slots[1] = S.slots[2]; S.slots[2] = S.slots[3]; S.slots[3] = null;
+  for(let i=0;i<3;i++){ if(S.slots[i]){ S.slots[i].state='IDLE'; S.slots[i].t=0; S.slots[i].lastResult=null; } }
 }
 
 // ===================================================================
@@ -756,31 +826,37 @@ function buildLine(){
     b.className = 'belt';
     mainLine.appendChild(b);
   }
-  const nLift1 = addNode('<div class="ttl" id="lift1ttl">LIFT #1</div><div class="sub" id="lift1sub">entry — idle</div>', 'lift');
-  nLift1.id = 'nodeLift1';
-  addBelt();
   for(let i=0;i<4;i++){
     const n = addNode(
       '<div class="ttl" id="stName'+i+'">Station '+(i+1)+'</div>'+
       '<div class="sub" id="stSub'+i+'"></div>'+
       '<div class="cam" id="cam'+i+'"></div>'+
       '<span class="state-pill" id="pill'+i+'">IDLE</span>'+
-      '<div class="pallet empty" id="pallet'+i+'">—</div>'+
       '<div class="vac" id="vac'+i+'"><span class="d"></span><span id="vacLbl'+i+'">vacuum</span></div>'+
-      '<button class="forceBtn" id="force'+i+'">Force NG</button>'
+      '<div class="forceRow">'+
+        '<button class="forceBtn good" id="forceGood'+i+'" title="Force Good">✓</button>'+
+        '<button class="forceBtn bad" id="force'+i+'" title="Force NG">✕</button>'+
+      '</div>'
     );
     n.id = 'nodeSt'+i;
     addBelt();
   }
-  const nExit = addNode(
-    '<div class="exitbox good" id="exitGood"><div class="ttl" data-i18n="exitGoodTtl">G 良品</div><div class="sub" id="goodSub">—</div></div>'+
-    '<div class="exitbox bad" id="exitNgBox"><div class="ttl" data-i18n="exitNgTtl">NG 不良品</div><div class="sub" id="ngSub">—</div></div>',
-    'exitstack'
-  );
+  // Empty spacer: just reserves the column after Station 4 in the row's
+  // flex flow (so the row scrolls out far enough) and anchors the exit
+  // cluster's x position. No border, no content -- see the CSS comment.
+  const nExit = addNode('', 'exitstack');
   nExit.id = 'nodeExit';
-  addBelt();
-  const nLift2 = addNode('<div class="ttl" id="lift2ttl">LIFT #2</div><div class="sub" id="lift2sub">exit — idle</div>', 'lift');
-  nLift2.id = 'nodeLift2';
+
+  // G and NG live outside the row entirely, as one cluster positioned by
+  // positionExitCluster() so their shared midpoint sits on the dot rail,
+  // instead of either box being tied to the row's own (tall) height.
+  const cluster = document.createElement('div');
+  cluster.className = 'exitCluster';
+  cluster.id = 'exitCluster';
+  cluster.innerHTML =
+    '<div class="exitbox good" id="exitGood"><span class="arrow">↗</span><div class="ttl" data-i18n="exitGoodTtl">G 良品</div><div class="sub" id="goodSub">—</div></div>'+
+    '<div class="exitbox bad" id="exitNgBox"><span class="arrow">↘</span><div class="ttl" data-i18n="exitNgTtl">NG 不良品</div><div class="sub" id="ngSub">—</div></div>';
+  mainLine.appendChild(cluster);
 
   for(let i=0;i<4;i++){
     $('force'+i).addEventListener('click', ()=>{
@@ -790,30 +866,96 @@ function buildLine(){
         btn.classList.add('armed');
         setTimeout(()=>btn.classList.remove('armed'), 1500); // momentary ack; the bridge consumes it silently
       } else {
-        S.forcedNg[i] = !S.forcedNg[i]; render();
+        S.forcedNg[i] = !S.forcedNg[i];
+        if(S.forcedNg[i]) S.forcedGood[i] = false; // the two are exclusive -- arming one disarms the other
+        render();
+      }
+    });
+    $('forceGood'+i).addEventListener('click', ()=>{
+      if(liveMode){
+        sendPlcCmd({cmd:'forceGood', station:i+1});
+        const btn = $('forceGood'+i);
+        btn.classList.add('armed');
+        setTimeout(()=>btn.classList.remove('armed'), 1500);
+      } else {
+        S.forcedGood[i] = !S.forcedGood[i];
+        if(S.forcedGood[i]) S.forcedNg[i] = false;
+        render();
       }
     });
   }
+
+  $('jogBack').addEventListener('click', ()=>{
+    if(liveMode || S.autoMode || !S.safetyOK) return;
+    manualJogBackward(S); render();
+  });
+  $('jogFwd').addEventListener('click', ()=>{
+    if(liveMode || S.autoMode || !S.safetyOK) return;
+    manualJogForward(S); render();
+  });
+
+  positionExitCluster();
+}
+
+function positionExitCluster(){
+  const cluster = $('exitCluster');
+  const spacer = $('nodeExit');
+  const rowRef = $('nodeSt0');
+  if(!cluster || !spacer || !rowRef) return;
+
+  // x: centered in the column the row already set aside after Station 4
+  let x = 0, n = spacer;
+  while(n && n !== mainLine){ x += n.offsetLeft; n = n.offsetParent; }
+  x += spacer.offsetWidth/2 - cluster.offsetWidth/2;
+
+  // y: not G's top or NG's bottom -- the MIDPOINT between the two boxes
+  // has to sit on the same rail the traveling dots use (anchorIn's rail,
+  // measured off any ordinary row node, here Station 1).
+  const rail = anchorIn(mainLine, rowRef); // rail.y is a 12px dot's top-left
+  const dotCenterY = rail.y + 6;
+
+  cluster.style.left = x + 'px';
+  cluster.style.top = (dotCenterY - cluster.offsetHeight/2) + 'px';
 }
 buildLine();
 
 // ===================================================================
 // Traveling dot tokens -- purely visual, derived from S each render().
-// One dot per pallet currently on the line, appearing at LIFT #1,
-// sliding station to station, then at the exit splitting into one of
-// three paths: the NG diverter, manual packing, or (after a short
-// pause at whichever it reached) the lower return channel carrying
-// the now-empty pallet carrier back to LIFT #1 to start again.
+// One dot per pallet currently on the line, entering from off-screen
+// left of Station 1, sliding station to station, then at the exit
+// splitting onto whichever path it earned: into the G tally box, or
+// down onto the rail at the NG label.
 // ===================================================================
 const uiTokens = new Map();      // palletId -> {el}
 let prevSlotsSnap = [null,null,null,null];
 
-function anchorIn(container, el, raise){
-  // position (relative to `container`, which must be the dot's offsetParent)
-  // centered horizontally over `el`, hovering just above it on a shared rail
+function anchorIn(container, el){
+  // position (relative to `container`, which must be the dot's offsetParent):
+  // centered horizontally over `el`, resting on one shared rail BELOW the
+  // whole row. Every .node box in .line is flex-stretched to the same
+  // height, so measuring from el's own enclosing .node (not from `el`
+  // itself, which may be a small box nested inside a taller node, like the
+  // G/NG classifier's two exit boxes) lines the rail up evenly under
+  // stations, lifts and the classifier alike.
+  let x = 0, node = el;
+  while(node && node !== container){ x += node.offsetLeft; node = node.offsetParent; }
+  x += el.offsetWidth/2 - 6;
+
+  const rowBox = el.closest('.node') || el;
+  let y = 0, n2 = rowBox;
+  while(n2 && n2 !== container){ y += n2.offsetTop; n2 = n2.offsetParent; }
+  y += rowBox.offsetHeight + 10;
+
+  return { x, y };
+}
+
+// Like anchorIn, but centers directly on `el`'s own box instead of a row's
+// shared rail -- for targets that aren't row nodes, such as the G/NG badges,
+// which now float on their own (see positionExitCluster()).
+function anchorAt(container, el){
   let x = 0, y = 0, node = el;
   while(node && node !== container){ x += node.offsetLeft; y += node.offsetTop; node = node.offsetParent; }
-  return { x: x + el.offsetWidth/2 - 6, y: y + (raise ? -10 : el.offsetHeight/2 - 6) };
+  return { x: x + el.offsetWidth/2 - 6, y: y + el.offsetHeight/2 - 6 };
 }
 
 function placeToken(tok, a, animate){
@@ -832,55 +974,56 @@ function ensureLineToken(id){
     mainLine.appendChild(el);
     tok = { el };
     uiTokens.set(id, tok);
-    placeToken(tok, anchorIn(mainLine, $('nodeLift1'), true), false);
+    // no LIFT #1 box to spawn from anymore -- start just off the left
+    // edge of Station 1, on the same rail, so it still visibly arrives
+    // from outside the frame instead of popping into existence
+    const a0 = anchorIn(mainLine, $('nodeSt0'));
+    placeToken(tok, { x: a0.x - 60, y: a0.y }, false);
     requestAnimationFrame(()=>{ el.style.opacity = '1'; });
   }
   return tok;
 }
 
-function spawnReturnToken(){
-  const el = document.createElement('div');
-  el.className = 'token carrier';
-  mainLine.parentElement.appendChild(el);
-  const track = $('retTrack');
-  const plant = mainLine.parentElement;
-  let tx = 0, ty = 0, node = track;
-  while(node && node !== plant){ tx += node.offsetLeft; ty += node.offsetTop; node = node.offsetParent; }
-  el.style.transition = 'none';
-  el.style.left = (tx + track.offsetWidth - 10) + 'px';
-  el.style.top = (ty - 3) + 'px';
-  void el.offsetWidth;
-  el.style.transition = 'left .8s linear, opacity .25s ease';
-  requestAnimationFrame(()=>{ el.style.left = tx + 'px'; });
-  setTimeout(()=>{ el.style.opacity = '0'; setTimeout(()=>el.remove(), 260); }, 820);
-}
-
 function updateTokens(){
+  positionExitCluster();
   const currentIds = [0,1,2,3].map(i => S.slots[i] ? S.slots[i].pallet.id : null);
 
   // a pallet that was in the last (exit) position and is no longer anywhere
-  // on the line just departed -- slide its own dot straight into whichever
-  // classifier box (G or NG) it actually earned, then recirculate
+  // on the line just departed -- slide its own dot straight onto whichever
+  // classifier box (G or NG) it actually earned. Neither is a row node any
+  // more (see positionExitCluster()), so anchorAt centers on the box itself
+  // rather than on a row's shared rail.
   if(prevSlotsSnap[3] && !currentIds.includes(prevSlotsSnap[3].id)){
     const tok = uiTokens.get(prevSlotsSnap[3].id);
     if(tok){
       uiTokens.delete(prevSlotsSnap[3].id);
       const wasNg = prevSlotsSnap[3].ngCum;
-      const destEl = wasNg ? $('exitNgBox') : $('exitGood');
-      placeToken(tok, anchorIn(mainLine, destEl, true), true);
+      const dest = anchorAt(mainLine, wasNg ? $('exitNgBox') : $('exitGood'));
+      placeToken(tok, dest, true);
       if(!wasNg){
         $('exitGood').classList.add('flash');
         setTimeout(()=>$('exitGood').classList.remove('flash'), 500);
+      } else {
+        $('exitNgBox').classList.add('active');
+        setTimeout(()=>$('exitNgBox').classList.remove('active'), 500);
       }
-      setTimeout(()=>{ tok.el.remove(); spawnReturnToken(); }, 400);
+      setTimeout(()=>{ tok.el.remove(); }, 400);
     }
+  }
+
+  // any other token whose pallet left the line a different way -- pulled
+  // back out before Station 1 by a manual reverse jog -- has nowhere to
+  // animate to; it just goes, same as it arrived: no fanfare.
+  for(const [id, tok] of uiTokens){
+    if(id===(prevSlotsSnap[3] && prevSlotsSnap[3].id)) continue; // handled above
+    if(!currentIds.includes(id)){ uiTokens.delete(id); tok.el.remove(); }
   }
 
   for(let i=0;i<4;i++){
     const slot = S.slots[i];
     if(!slot) continue;
     const tok = ensureLineToken(slot.pallet.id);
-    placeToken(tok, anchorIn(mainLine, $('nodeSt'+i), true), true);
+    placeToken(tok, anchorIn(mainLine, $('nodeSt'+i)), true);
     tok.el.classList.toggle('bad', !!slot.pallet.ngCum);
   }
 
@@ -919,8 +1062,6 @@ function applyStaticI18n(){
     $('stSub'+i).textContent = t.stationSubs[i];
     $('vacLbl'+i).textContent = (lang==='zh') ? '真空' : 'vacuum';
   }
-  $('lift1ttl').textContent = t.lift1;
-  $('lift2ttl').textContent = t.lift2;
 }
 
 function render(){
@@ -954,47 +1095,40 @@ function render(){
   $('modeTrack').classList.toggle('auto', S.autoMode);
   $('modeLbl').textContent = S.autoMode ? t.auto : t.manual;
 
-  $('lift1sub').textContent = S.lift1Busy>0 ? t.entryBusy : t.entryIdle;
-  $('lift2sub').textContent = S.lift2Busy>0 ? t.exitBusy : t.exitIdle;
-
   for(let i=0;i<4;i++){
     const slot = S.slots[i];
     const pill = $('pill'+i);
-    const pallet = $('pallet'+i);
     const vac = $('vac'+i);
     const cam = $('cam'+i);
     const forceBtn = $('force'+i);
+    const forceGoodBtn = $('forceGood'+i);
 
     pill.textContent = slot ? t.states[slot.state] : t.states.EMPTY;
     pill.className = 'state-pill ' + (slot? pillClass(slot.state) : '');
-
-    if(slot){
-      pallet.classList.remove('empty');
-      pallet.textContent = '#'+slot.pallet.id;
-      pallet.className = 'pallet' + (slot.lastResult==='NG' || slot.pallet.ngCum ? ' ng' : (slot.lastResult==='OK' ? ' ok':''));
-    } else {
-      pallet.className = 'pallet empty';
-    }
 
     const vacuumOn = !!slot && slot.state!=='IDLE' && slot.state!=='DONE' && S.safetyOK;
     vac.classList.toggle('on', vacuumOn);
     cam.classList.toggle('flash', !!slot && !!slot.flash && S.safetyOK);
     if(!liveMode){
-      // in live mode the force-NG click handler drives this button's
-      // "armed" feedback itself (see buildLine()) -- the bridge consumes
-      // the force silently server-side, there is no S.forcedNg to read
+      // in live mode the force click handlers drive their own "armed"
+      // feedback (see buildLine()) -- the bridge consumes the force
+      // silently server-side, there is no S.forcedNg/forcedGood to read
       forceBtn.classList.toggle('armed', S.forcedNg[i]);
-      forceBtn.textContent = S.forcedNg[i] ? t.armed : t.forceNg;
+      forceGoodBtn.classList.toggle('armed', S.forcedGood[i]);
     }
   }
+
+  // Jog only makes sense in Manual mode, on the local simulation (in Live
+  // mode the real PLC/bridge drives S.slots, not these buttons), and only
+  // while safety allows it.
+  const jogOk = !liveMode && !S.autoMode && S.safetyOK;
+  $('jogBack').disabled = !jogOk;
+  $('jogFwd').disabled = !jogOk;
 
   const diverting = S.diverterBusy>0;
   $('exitNgBox').classList.toggle('active', diverting);
   $('ngSub').textContent = diverting ? t.diverting : t.idleWord;
   $('goodSub').textContent = t.packedLabel(S.counts.ok);
-
-  $('retTrack').classList.toggle('live', S.running);
-  document.querySelectorAll('.belt').forEach(b=>b.classList.toggle('live', S.running));
 
   const map = [['pc1-1',0],['pc1-2',1],['pc2-3',2],['pc1-4',3]];
   map.forEach(([elId, idx])=>{
