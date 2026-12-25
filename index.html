@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SZFL-DFC-AOI02-V1 — Machine B Live Simulation / 实时仿真</title>
+<meta name="claude:search" content="Bilingual (Chinese/English) animated 2D digital twin of Machine B (SZFL-DFC-AOI02-V1), an AOI vacuum-pick-and-place inspection line with 4 stations, a transport/lift system and an NG diverter. Shows a factory control panel (E-Stop, Reset, Stop, Start, Auto/Manual), two vision-PC screens, and a live statistics panel (camera triggers, good/bad parts, yield, UPH, uptime), all driven by a live JavaScript port of the real PLC logic. Looks like a plant SCADA / HMI mimic screen.">
+<style>
+  :root{
+    --bg:#F1F5F9; --panel:#FFFFFF; --ink:#0F172A; --muted:#64748B; --line:#CBD5E1;
+    --accent:#2563EB; --accent2:#0D9488; --danger:#DC2626; --warn:#D97706; --ok:#16A34A; --idle:#94A3B8;
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    --sans: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0B1220; --panel:#111827; --ink:#E2E8F0; --muted:#94A3B8; --line:#334155;
+      --accent:#3B82F6; --accent2:#14B8A6; --danger:#EF4444; --warn:#F59E0B; --ok:#22C55E; --idle:#475569;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0B1220; --panel:#111827; --ink:#E2E8F0; --muted:#94A3B8; --line:#334155;
+    --accent:#3B82F6; --accent2:#14B8A6; --danger:#EF4444; --warn:#F59E0B; --ok:#22C55E; --idle:#475569;
+    color-scheme: dark;
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans);
+    display:flex; flex-direction:column; min-height:100%;
+  }
+  a{color:var(--accent);}
+</style>
+</head>
+<body>
+
+<!-- ======================= HEADER ======================= -->
+<style>
+  header.top{
+    display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px;
+    padding:12px 20px; border-bottom:1px solid var(--line); background:var(--panel);
+  }
+  .brand{display:flex; align-items:center; gap:12px; margin-right:auto; min-width:260px;}
+  .brand img.logo{height:40px; width:auto; display:block; background:#fff; border-radius:6px; padding:2px;}
+  .brand .txt{display:flex; flex-direction:column;}
+  .brand h1{font-size:17px; margin:0; letter-spacing:.02em;}
+  .brand .sub{font-size:11.5px; color:var(--muted); font-family:var(--mono);}
+  .brand .co{font-size:10px; color:var(--muted); margin-top:1px;}
+  .langsw{display:flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; flex:none;}
+  .langsw button{
+    font-size:12px; font-weight:600; padding:6px 12px; border:none; background:transparent; color:var(--muted); cursor:pointer;
+  }
+  .langsw button.active{background:var(--accent); color:#fff;}
+  .chips{display:flex; gap:8px; flex-wrap:wrap;}
+  .chip{
+    font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px;
+    border:1px solid var(--line); display:flex; align-items:center; gap:6px; white-space:nowrap;
+  }
+  .chip .dot{width:8px; height:8px; border-radius:50%; background:var(--idle); flex:none;}
+  .chip.good{color:var(--ok); border-color:var(--ok);} .chip.good .dot{background:var(--ok);}
+  .chip.bad{color:var(--danger); border-color:var(--danger);} .chip.bad .dot{background:var(--danger);}
+  .chip.run{color:var(--accent2); border-color:var(--accent2);} .chip.run .dot{background:var(--accent2); animation:pulse 1.2s infinite;}
+  .chip.stopped{color:var(--warn); border-color:var(--warn);} .chip.stopped .dot{background:var(--warn);}
+  .chip.modeAuto{color:var(--accent); border-color:var(--accent);} .chip.modeAuto .dot{background:var(--accent);}
+  .chip.modeManual{color:var(--warn); border-color:var(--warn);} .chip.modeManual .dot{background:var(--warn);}
+  .chip.live{color:var(--ok); border-color:var(--ok);} .chip.live .dot{background:var(--ok); animation:pulse 1.2s infinite;}
+  .chip.demo{color:var(--muted); border-color:var(--muted);} .chip.demo .dot{background:var(--muted);}
+  .chip.connecting{color:#b45309; border-color:#f59e0b;} .chip.connecting .dot{background:#f59e0b; animation:pulse .9s infinite;}
+  .chip.plcerr{color:var(--danger); border-color:var(--danger);} .chip.plcerr .dot{background:var(--danger); animation:pulse .9s infinite;}
+  @keyframes pulse{0%,100%{opacity:1} 50%{opacity:.25}}
+</style>
+<header class="top">
+  <div class="brand">
+    <img class="logo" src="logo.png" alt="Guangdong Yonggu Technology logo / 广东涌固科技有限公司 logo">
+    <div class="txt">
+      <h1 data-i18n="h1">B号机台 — 实时仿真</h1>
+      <div class="sub" data-i18n="sub">SZFL-DFC-AOI02-V1 · AOI包装线数字孪生</div>
+      <div class="co">广东涌固科技有限公司 · Guangdong Yonggu Technology Co., Ltd.</div>
+    </div>
+  </div>
+  <div class="langsw">
+    <button id="langZh" class="active">中文</button>
+    <button id="langEn">EN</button>
+  </div>
+  <div class="chips">
+    <span class="chip" id="chipSafety"><span class="dot"></span><span>SAFETY</span></span>
+    <span class="chip" id="chipRun"><span class="dot"></span><span>RUN</span></span>
+    <span class="chip" id="chipMode"><span class="dot"></span><span>MODE</span></span>
+    <span class="chip" id="chipLive"><span class="dot"></span><span id="chipLiveTxt">DEMO</span></span>
+  </div>
+</header>
+
+<!-- ======================= STATS STRIP ======================= -->
+<style>
+  .stats{
+    display:grid; grid-template-columns:repeat(6,1fr); gap:10px; padding:12px 14px 0;
+  }
+  @media (max-width:880px){ .stats{grid-template-columns:repeat(3,1fr);} }
+  @media (max-width:520px){ .stats{grid-template-columns:repeat(2,1fr);} }
+  .stat{
+    background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:9px 12px;
+    display:flex; flex-direction:column; gap:2px; min-width:0;
+  }
+  .stat .lbl{font-size:10.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em;}
+  .stat .val{font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; font-family:var(--mono);}
+  .stat.good .val{color:var(--ok);} .stat.bad .val{color:var(--danger);}
+</style>
+<div class="stats">
+  <div class="stat">
+    <span class="lbl" data-i18n="statCam">相机触发次数</span>
+    <span class="val" id="statCam">0</span>
+  </div>
+  <div class="stat good">
+    <span class="lbl" data-i18n="statGood">良品数</span>
+    <span class="val" id="statGood">0</span>
+  </div>
+  <div class="stat bad">
+    <span class="lbl" data-i18n="statBad">不良品数</span>
+    <span class="val" id="statBad">0</span>
+  </div>
+  <div class="stat">
+    <span class="lbl" data-i18n="statRate">良率</span>
+    <span class="val" id="statRate">—</span>
+  </div>
+  <div class="stat">
+    <span class="lbl" data-i18n="statUph">每小时产出 (UPH)</span>
+    <span class="val" id="statUph">0</span>
+  </div>
+  <div class="stat">
+    <span class="lbl" data-i18n="statUptime">运行时间</span>
+    <span class="val" id="statUptime">00:00:00</span>
+  </div>
+</div>
+
+<!-- ======================= MAIN LAYOUT ======================= -->
+<style>
+  main.layout{
+    flex:1; display:grid; grid-template-columns: 210px 1fr 260px; gap:14px;
+    padding:14px; align-items:start;
+  }
+  @media (max-width: 880px){
+    main.layout{grid-template-columns: 1fr;}
+  }
+  section.card{
+    background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px;
+    min-width:0;
+  }
+  section.card h2{font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0 0 10px;}
+</style>
+<main class="layout">
+
+  <!-- ---------------- CONTROL PANEL ---------------- -->
+  <style>
+    .panel-stack{display:flex; flex-direction:column; gap:14px;}
+    .btncol{display:flex; flex-direction:column; align-items:center; gap:14px;}
+    .pb{
+      width:64px; height:64px; border-radius:50%; border:none; cursor:pointer;
+      display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700;
+      font-size:11px; box-shadow: inset 0 -4px 6px rgba(0,0,0,.35), 0 2px 4px rgba(0,0,0,.3);
+      transition: transform .08s ease;
+    }
+    .pb:active{transform: translateY(2px);}
+    .pb:disabled{opacity:.35; cursor:not-allowed; filter:grayscale(.3);}
+    .pb:disabled:active{transform:none;}
+    .pb-label{font-size:11px; color:var(--muted); margin-top:-6px; text-align:center;}
+    .panel-hint{
+      font-size:10.5px; line-height:1.4; color:#92400e; background:#fffbeb; border:1px solid #fde68a;
+      border-radius:8px; padding:7px 9px; text-align:center; display:none;
+    }
+    .panel-hint.show{display:block;}
+    .estop-ring{
+      width:78px; height:78px; border-radius:50%; background:#FACC15; display:flex; align-items:center; justify-content:center;
+      box-shadow:0 2px 4px rgba(0,0,0,.25);
+    }
+    .estop{background:radial-gradient(circle at 35% 30%, #ef4444, #7f1d1d); width:66px; height:66px;}
+    .estop.tripped{background:radial-gradient(circle at 35% 30%, #991b1b, #450a0a); box-shadow: inset 0 0 0 3px #FACC15, 0 0 10px #ef4444;}
+    .reset{background:radial-gradient(circle at 35% 30%, #3b82f6, #1e3a8a);}
+    .stop{background:radial-gradient(circle at 35% 30%, #ef4444, #7f1d1d);}
+    .start{background:radial-gradient(circle at 35% 30%, #22c55e, #14532d);}
+    .mode-switch{display:flex; flex-direction:column; align-items:center; gap:6px; margin-top:4px;}
+    .mode-track{
+      width:70px; height:34px; border-radius:17px; background:var(--idle); position:relative; cursor:pointer;
+      border: 2px solid var(--line);
+    }
+    .mode-knob{
+      position:absolute; top:2px; left:2px; width:26px; height:26px; border-radius:50%;
+      background:#22c55e; box-shadow:0 1px 3px rgba(0,0,0,.4); transition: left .15s ease;
+    }
+    .mode-track.auto .mode-knob{left:40px;}
+    .mode-text{font-size:11px; color:var(--muted); display:flex; justify-content:space-between; width:70px;}
+    .mode-text b{color:var(--ink);}
+    .cab{margin-top:6px; border-top:1px dashed var(--line); padding-top:10px; display:flex; flex-direction:column; gap:7px;}
+    .cab-row{display:flex; align-items:center; gap:8px; font-size:11px; color:var(--muted);}
+    .cab-led{width:9px; height:9px; border-radius:50%; background:var(--idle); flex:none;}
+    .cab-led.on{background:var(--ok); box-shadow:0 0 5px var(--ok);}
+    .cab-led.blink{animation:pulse 1.4s infinite;}
+    .lightbtn{margin-left:auto; font-size:10px; padding:2px 7px; border-radius:6px; border:1px solid var(--line); background:transparent; color:var(--muted); cursor:pointer;}
+  </style>
+  <section class="card panel-stack">
+    <h2 data-i18n="panelTitle">控制面板</h2>
+    <div class="btncol">
+      <div class="estop-ring"><button class="pb estop" id="btnEstop">E-STOP</button></div>
+      <div class="pb-label" id="lblEstop">按下急停</div>
+
+      <button class="pb reset" id="btnReset">RESET</button>
+      <div class="pb-label" data-i18n="capReset">复位</div>
+
+      <button class="pb stop" id="btnStop">STOP</button>
+      <div class="pb-label" data-i18n="capStop">停止</div>
+
+      <button class="pb start" id="btnStart">START</button>
+      <div class="pb-label" data-i18n="capStart">启动</div>
+
+      <div class="mode-switch">
+        <div class="mode-track auto" id="modeTrack"><div class="mode-knob"></div></div>
+        <div class="mode-text"><span data-i18n="man">手动</span><b id="modeLbl">自动</b></div>
+      </div>
+
+      <div class="panel-hint" id="panelHint" data-i18n="hintEstop">急停已触发：先旋转/再按一次 E-STOP 解除，再按复位，最后按启动。</div>
+    </div>
+
+    <div class="cab">
+      <div class="cab-row"><span class="cab-led on"></span> <span data-i18n="mainPower">总电源</span></div>
+      <div class="cab-row"><span class="cab-led" id="ledLight"></span> <span data-i18n="lighting">照明</span>
+        <button class="lightbtn" id="btnLight" data-i18n="toggle">切换</button>
+      </div>
+      <div class="cab-row"><span class="cab-led on blink"></span> <span data-i18n="pc1hb">PC1 (2D) 心跳</span></div>
+      <div class="cab-row"><span class="cab-led on blink"></span> <span data-i18n="pc2hb">PC2 (3D) 心跳</span></div>
+    </div>
+  </section>
+
+  <!-- ---------------- PLANT VIEW ---------------- -->
+  <style>
+    .plant{display:flex; flex-direction:column; gap:10px;}
+    .line{
+      display:flex; align-items:stretch; gap:0; overflow-x:auto; padding-bottom:6px; padding-top:18px;
+      scrollbar-width:none; -ms-overflow-style:none; /* keep it scrollable (drag/trackpad/shift+wheel), hide the bar itself */
+      cursor:grab;
+    }
+    .line:active{cursor:grabbing;}
+    .line::-webkit-scrollbar{display:none; height:0; width:0;}
+    .node{
+      flex:none; width:118px; display:flex; flex-direction:column; align-items:center; gap:6px;
+      padding:10px 6px; border:1px solid var(--line); border-radius:10px; background:var(--bg);
+      position:relative;
+    }
+    .node.lift{width:84px;}
+    .node .ttl{font-size:10.5px; font-weight:700; text-align:center; line-height:1.2;}
+    .node .sub{font-size:9.5px; color:var(--muted); text-align:center;}
+    .belt{flex:none; width:26px; align-self:center; height:4px; background:
+       repeating-linear-gradient(90deg, var(--muted) 0 8px, transparent 8px 16px);
+       background-size:32px 4px;
+    }
+    .belt.live{animation: belt-run 0.6s linear infinite;}
+    @keyframes belt-run{ from{background-position:0 0;} to{background-position:-32px 0;} }
+    .cam{width:22px; height:16px; border-radius:3px 3px 6px 6px; background:var(--ink); position:relative;}
+    .cam::after{content:""; position:absolute; left:50%; bottom:-4px; width:6px; height:6px; border-radius:50%;
+       background:var(--muted); transform:translateX(-50%);}
+    .cam.flash::after{background:#fde68a; box-shadow:0 0 10px 4px #fde68a;}
+    .pallet{
+      width:72px; height:30px; border-radius:6px; background:var(--panel); border:2px solid var(--idle);
+      display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-size:10px;
+      transition: border-color .2s ease, background .2s ease;
+    }
+    .pallet.ng{border-color:var(--danger); background:color-mix(in srgb, var(--danger) 12%, var(--panel));}
+    .pallet.ok{border-color:var(--ok);}
+    .pallet.empty{visibility:hidden;}
+    .state-pill{
+      font-size:9.5px; font-weight:700; padding:2px 7px; border-radius:999px; color:#fff; background:var(--idle);
+    }
+    .state-pill.busy{background:var(--accent);}
+    .state-pill.trig{background:var(--warn);}
+    .state-pill.wait{background:#7c3aed;}
+    .state-pill.done{background:var(--ok);}
+    .vac{font-size:9.5px; color:var(--muted); display:flex; align-items:center; gap:4px;}
+    .vac .d{width:7px; height:7px; border-radius:50%; background:var(--idle);}
+    .vac.on .d{background:var(--accent2); box-shadow:0 0 4px var(--accent2);}
+    .forceBtn{
+      font-size:9px; padding:2px 6px; border-radius:6px; border:1px solid var(--line);
+      background:transparent; color:var(--muted); cursor:pointer;
+    }
+    .forceBtn.armed{border-color:var(--danger); color:var(--danger); font-weight:700;}
+    .node.exitstack{width:100px; justify-content:center; gap:7px; padding:8px 5px;}
+    .exitbox{width:100%; border-radius:8px; border:1.5px solid var(--line); padding:6px 4px; text-align:center;}
+    .exitbox .ttl{font-size:10px; font-weight:700; line-height:1.2;}
+    .exitbox .sub{font-size:8.5px; color:var(--muted); margin-top:2px;}
+    .exitbox.good{border-color:var(--ok); color:var(--ok);}
+    .exitbox.good.flash{background:color-mix(in srgb, var(--ok) 18%, var(--bg));}
+    .exitbox.bad{border-color:var(--danger); color:var(--danger);}
+    .exitbox.bad.active{background:color-mix(in srgb, var(--danger) 12%, var(--bg)); box-shadow:0 0 8px color-mix(in srgb, var(--danger) 40%, transparent);}
+    .retloop{
+      margin-top:4px; border-top:1px dashed var(--line); padding-top:8px;
+      display:flex; align-items:center; gap:8px; font-size:10.5px; color:var(--muted); overflow:hidden; position:relative; height:20px;
+    }
+    .retloop .track{position:absolute; left:0; right:0; top:8px; height:2px;
+       background:repeating-linear-gradient(90deg, var(--line) 0 10px, transparent 10px 20px);}
+    .retloop .track.live{animation: belt-run-rev 0.9s linear infinite;}
+    @keyframes belt-run-rev{ from{background-position:0 0;} to{background-position:20px 0;} }
+    .retloop b{position:relative; background:var(--panel); padding-right:8px;}
+    .plant{position:relative;}
+    .line{position:relative;}
+    .token{
+      position:absolute; width:12px; height:12px; border-radius:50%;
+      background:var(--accent); box-shadow:0 0 0 2px var(--panel), 0 1px 3px rgba(0,0,0,.4);
+      transition: left .38s cubic-bezier(.4,0,.2,1), top .38s cubic-bezier(.4,0,.2,1), opacity .25s ease;
+      z-index:6; pointer-events:none; opacity:1;
+    }
+    .token.bad{background:var(--danger); box-shadow:0 0 7px var(--danger), 0 0 0 2px var(--panel);}
+    .token.good{background:var(--ok); box-shadow:0 0 7px var(--ok), 0 0 0 2px var(--panel);}
+    .token.carrier{background:var(--muted); opacity:.8; width:9px; height:9px;}
+  </style>
+  <section class="card plant">
+    <h2 data-i18n="plantTitle">产线视图 — 顶针座 → 顶针 → 高度/3D → 镜头 → 打包</h2>
+
+    <div class="line" id="mainLine">
+      <!-- built by JS: lift1, 4 stations, G/NG exit classifier, lift2 -->
+    </div>
+
+    <div class="retloop">
+      <div class="track" id="retTrack"></div>
+      <b data-i18n="retLoop">↩ 底层回流流道 — 空托盘返回至1号升降机</b>
+    </div>
+  </section>
+
+  <!-- ---------------- SCREENS ---------------- -->
+  <style>
+    .screens{display:flex; flex-direction:column; gap:14px;}
+    .monitor{
+      background:#0b1220; color:#8ef0cf; border-radius:10px; padding:10px 12px;
+      font-family:var(--mono); font-size:11.5px; border:3px solid #1f2937;
+    }
+    .monitor .mttl{color:#e2e8f0; font-weight:700; font-size:12px; margin-bottom:6px; display:flex; justify-content:space-between;}
+    .monitor .row{display:flex; justify-content:space-between; padding:2px 0; border-bottom:1px dotted #1f2937; gap:6px;}
+    .monitor .row span:first-child{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+    .monitor .row span:last-child{color:#fde68a; flex:none;}
+    .monitor .row.ng span:last-child{color:#fca5a5;}
+    .monitor .row.ok span:last-child{color:#86efac;}
+    .log-wrap h2{margin-bottom:6px;}
+    .log{
+      height:150px; overflow-y:auto; font-family:var(--mono); font-size:11px; color:var(--muted);
+      display:flex; flex-direction:column-reverse; gap:2px;
+    }
+  </style>
+  <section class="card screens">
+    <h2 data-i18n="visionPcs">视觉主机</h2>
+    <div class="monitor">
+      <div class="mttl"><span data-i18n="pc1ttl">PC1 — 2D视觉</span><span id="pc1hbdot">●</span></div>
+      <div class="row" id="pc1-1"><span id="pc1-1-lbl">工位1 顶针座</span><span>—</span></div>
+      <div class="row" id="pc1-2"><span id="pc1-2-lbl">工位2 顶针</span><span>—</span></div>
+      <div class="row" id="pc1-4"><span id="pc1-4-lbl">工位4 镜头</span><span>—</span></div>
+    </div>
+    <div class="monitor">
+      <div class="mttl"><span data-i18n="pc2ttl">PC2 — 3D视觉</span><span id="pc2hbdot">●</span></div>
+      <div class="row" id="pc2-3"><span id="pc2-3-lbl">工位3 高度/3D</span><span>—</span></div>
+    </div>
+    <div class="card log-wrap" style="padding:10px;">
+      <h2 data-i18n="eventLog">事件日志</h2>
+      <div class="log" id="logBox"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ======================= FOOTER / SPEED ======================= -->
+<style>
+  footer.bar{
+    display:flex; align-items:center; gap:16px; flex-wrap:wrap; padding:10px 20px;
+    border-top:1px solid var(--line); background:var(--panel); font-size:12px; color:var(--muted);
+  }
+  footer.bar button{
+    font-size:12px; padding:6px 12px; border-radius:8px; border:1px solid var(--line);
+    background:transparent; color:var(--ink); cursor:pointer;
+  }
+  footer.bar button:hover{border-color:var(--accent);}
+  footer.bar button.live{border-color:var(--ok); color:var(--ok);}
+  input[type=range]{width:140px;}
+  .plcstatus{font-family:var(--mono); font-size:11px;}
+  .plcstatus.err{color:var(--danger);}
+  .plcstatus.ok{color:var(--ok);}
+  .plc-led{
+    display:inline-flex; align-items:center; gap:7px; font-size:12px; font-weight:700;
+    padding:6px 12px; border-radius:999px; border:1.5px solid var(--line); white-space:nowrap;
+    color:var(--muted); background:var(--panel);
+  }
+  .plc-led .dot{width:10px; height:10px; border-radius:50%; background:var(--idle); flex:none;}
+  .plc-led.connecting{color:#b45309; border-color:#f59e0b;}
+  .plc-led.connecting .dot{background:#f59e0b; animation:pulse .9s infinite;}
+  .plc-led.live{color:var(--ok); border-color:var(--ok); background:color-mix(in srgb, var(--ok) 10%, var(--panel));}
+  .plc-led.live .dot{background:var(--ok); animation:pulse 1.2s infinite; box-shadow:0 0 7px var(--ok);}
+  .plc-led.error{color:var(--danger); border-color:var(--danger);}
+  .plc-led.error .dot{background:var(--danger); animation:pulse .9s infinite;}
+  .livenote{
+    font-size:10.5px; color:var(--muted); background:var(--panel); border-top:1px dashed var(--line);
+    padding:6px 20px 10px;
+  }
+</style>
+<footer class="bar">
+  <button id="btnPause" data-i18n="pause">⏸ 暂停</button>
+  <button id="btnReload" data-i18n="reloadSim">↺ 重置仿真</button>
+  <label><span data-i18n="speedLbl0">速度</span> <input type="range" id="speed" min="0.5" max="4" step="0.5" value="1"></label>
+  <span id="speedLbl">1.0×</span>
+  <button id="btnPlcConnect">⇄ 连接真实PLC</button>
+  <span class="plc-led demo" id="plcLed"><span class="dot"></span><span id="plcLedTxt" data-i18n="ledDemo">离线演示（未连接真实PLC）</span></span>
+  <span id="plcStatus" class="plcstatus"></span>
+  <span style="margin-left:auto;" data-i18n="forceHint">点击某工位的"强制NG"可让它的下一件产品判为不良 — 这和在真实PLC上强制 Modbus 结果字一样。随机也会有约12%的自然不良率。</span>
+</footer>
+<div class="livenote" id="liveNote" data-i18n="liveNote"></div>
+
+<script>
+(function(){
+"use strict";
+
+// ===================================================================
+// i18n
+// ===================================================================
+const I18N = {
+  zh: {
+    h1:'B号机台 — 实时仿真', sub:'SZFL-DFC-AOI02-V1 · AOI包装线数字孪生',
+    statCam:'相机触发次数', statGood:'良品数', statBad:'不良品数', statRate:'良率', statUph:'每小时产出 (UPH)', statUptime:'运行时间',
+    panelTitle:'控制面板', capReset:'复位', capStop:'停止', capStart:'启动', man:'手动',
+    mainPower:'总电源', lighting:'照明', toggle:'切换', pc1hb:'PC1 (2D) 心跳', pc2hb:'PC2 (3D) 心跳',
+    plantTitle:'产线视图 — 顶针座 → 顶针 → 高度/3D → 镜头 → 打包',
+    exitGoodTtl:'G 良品', exitNgTtl:'NG 不良品',
+    retLoop:'↩ 底层回流流道 — 空托盘返回至1号升降机',
+    visionPcs:'视觉主机', pc1ttl:'PC1 — 2D视觉', pc2ttl:'PC2 — 3D视觉', eventLog:'事件日志',
+    pause:'⏸ 暂停', pauseOn:'▶ 继续', reloadSim:'↺ 重置仿真', speedLbl0:'速度',
+    forceHint:'点击某工位的\u201c强制NG\u201d可让它的下一件产品判为不良 — 这和在真实PLC上强制 Modbus 结果字一样。随机也会有约12%的自然不良率。',
+    safetyOk:'安全正常', safetyTrip:'安全已触发', safetyDash:'安全 —',
+    running:'运行中', stopped:'已停止', mode:'模式：', auto:'自动', manual:'手动',
+    estopTrip:'按下急停', estopRel:'旋转复位',
+    hintEstop:'急停已触发：复位/启动暂时无效。先再按一次 E-STOP 解除急停，然后按复位，最后按启动。',
+    forceNg:'强制NG', armed:'已启用 ✕',
+    entryIdle:'入口 — 空闲', entryBusy:'入口 — 运行中', exitIdle:'出口 — 空闲', exitBusy:'出口 — 运行中',
+    lift1:'1号升降机', lift2:'2号升降机',
+    idleWord:'空闲', diverting:'分流中…', packedLabel:(n)=>'计数相机 · 已打包 '+n,
+    stationNames:['工位1','工位2','工位3','工位4'],
+    stationSubs:['顶针座 (2D)','顶针 (2D)','高度/3D (3D)','镜头 (2D)'],
+    pcLabels:{0:'工位1 顶针座', 1:'工位2 顶针', 2:'工位3 高度/3D', 3:'工位4 镜头'},
+    states:{IDLE:'空闲', PICKING:'取料中', PRESENTING:'呈件中', SETTLING:'稳定延时', TRIGGERED:'已触发',
+            RESULT_WAIT:'等待结果', PLACING:'放件中', DONE:'完成', EMPTY:'空'},
+    logResult:(n,r,forced)=> '工位'+n+'：结果 '+r+(forced?'（强制）':''),
+    logPack:(id)=> '托盘#'+id+'：已打包 (OK)',
+    logReject:(id)=> '托盘#'+id+'：已分流至不良品 (NG)',
+    connectPlc:'⇄ 连接真实PLC', disconnectPlc:'⇄ 断开PLC连接', connecting:'连接中…',
+    connectFailed:'连接失败 — 已回到离线演示', liveDisconnected:'已断开 — 回到离线演示',
+    demo:'离线演示', live:'实时 (真实PLC)',
+    ledDemo:'离线演示（未连接真实PLC）', ledConnecting:'连接中…',
+    ledLive:'● 已连接 — 实时读写真实PLC', ledError:'连接失败 / 已断开',
+    liveNote:'⚠ "连接真实PLC"只有把本页存成文件、在本地电脑打开（或用本地网页服务器打开）才能用——托管在 claude.ai 的这个链接出于安全策略会阻止网页连接 localhost。离线演示不受影响，随时可用。',
+  },
+  en: {
+    h1:'Machine B — Live Simulation', sub:'SZFL-DFC-AOI02-V1 · AOI packaging line digital twin',
+    statCam:'Camera triggers', statGood:'Good parts', statBad:'Bad parts', statRate:'Success rate', statUph:'UPH (good/hour)', statUptime:'Uptime (running)',
+    panelTitle:'Control panel', capReset:'Reset', capStop:'Stop', capStart:'Start', man:'MAN',
+    mainPower:'MAIN POWER', lighting:'LIGHTING', toggle:'toggle', pc1hb:'PC1 (2D) heartbeat', pc2hb:'PC2 (3D) heartbeat',
+    plantTitle:'Plant view — PIN-socket → PIN → Height/3D → Lens → pack',
+    exitGoodTtl:'G Good', exitNgTtl:'NG Reject',
+    retLoop:'↩ Lower return channel — empty pallets recirculate to Lift #1',
+    visionPcs:'Vision PCs', pc1ttl:'PC1 — 2D VISION', pc2ttl:'PC2 — 3D VISION', eventLog:'Event log',
+    pause:'⏸ Pause', pauseOn:'▶ Resume', reloadSim:'↺ Reset simulation', speedLbl0:'Speed',
+    forceHint:'Click a station\u2019s \u201cForce NG\u201d to fail its next part — exactly like forcing the Modbus result word on the real PLC. About 12% also fail at random on their own.',
+    safetyOk:'SAFETY OK', safetyTrip:'SAFETY TRIPPED', safetyDash:'SAFETY —',
+    running:'RUNNING', stopped:'STOPPED', mode:'MODE: ', auto:'AUTO', manual:'MANUAL',
+    estopTrip:'Press to trip', estopRel:'Pull to release',
+    hintEstop:'E-Stop is tripped: Reset/Start won\u2019t do anything yet. Press E-STOP again to release it, then Reset, then Start.',
+    forceNg:'Force NG', armed:'Armed ✕',
+    entryIdle:'entry — idle', entryBusy:'entry — busy', exitIdle:'exit — idle', exitBusy:'exit — busy',
+    lift1:'LIFT #1', lift2:'LIFT #2',
+    idleWord:'idle', diverting:'diverting…', packedLabel:(n)=>'Counted · '+n+' packed',
+    stationNames:['Station 1','Station 2','Station 3','Station 4'],
+    stationSubs:['PIN-socket (2D)','PIN (2D)','Height/3D (3D)','Lens (2D)'],
+    pcLabels:{0:'St.1 PIN-socket', 1:'St.2 PIN', 2:'St.3 Height/3D', 3:'St.4 Lens'},
+    states:{IDLE:'IDLE', PICKING:'PICKING', PRESENTING:'PRESENTING', SETTLING:'SETTLING', TRIGGERED:'TRIGGERED',
+            RESULT_WAIT:'RESULT_WAIT', PLACING:'PLACING', DONE:'DONE', EMPTY:'EMPTY'},
+    logResult:(n,r,forced)=> 'Station '+n+': result '+r+(forced?' (forced)':''),
+    logPack:(id)=> 'Pallet #'+id+': PACKED (OK)',
+    logReject:(id)=> 'Pallet #'+id+': diverted to REJECT (NG)',
+    connectPlc:'⇄ Connect to real PLC', disconnectPlc:'⇄ Disconnect PLC', connecting:'Connecting…',
+    connectFailed:'Connection failed — back to offline demo', liveDisconnected:'Disconnected — back to offline demo',
+    demo:'OFFLINE DEMO', live:'LIVE (real PLC)',
+    ledDemo:'Offline demo (not connected to a real PLC)', ledConnecting:'Connecting…',
+    ledLive:'● Connected — live read/write to the real PLC', ledError:'Connection failed / disconnected',
+    liveNote:'⚠ "Connect to real PLC" only works once this page is saved as a file and opened locally (or served from a local web server) — the hosted claude.ai link blocks a page from reaching localhost, by security policy. The offline demo is unaffected and always works.',
+  }
+};
+let lang = 'zh';
+function T(){ return I18N[lang]; }
+
+// ===================================================================
+// Simulation core -- a straight port of FB_Safety / FB_Panel /
+// FB_Station (x4) / FB_Transport from the TIA Portal SCL project,
+// at human-watchable timing instead of the real ms/s presets.
+// Log entries are stored STRUCTURED (not pre-formatted text) so the
+// whole log re-renders instantly when the language is switched.
+// ===================================================================
+const CONST = {
+  PICK_CONFIRM_T: 1, PRESENT_MOTION_T: 3, SETTLE_T: 2, CAPTURE_T: 1,
+  RESULT_T: 2, PLACE_MOTION_T: 3, LIFT_T: 5, DIVERT_T: 4, NG_PROBABILITY: 0.12,
+};
+
+function makeState(){
+  return {
+    tickCount:0, eStopTripped:false, faultLatched:false, safetyOK:false,
+    autoMode:true, running:false, resetPressed:false, startPressed:false, stopPressed:false,
+    lift1Busy:0, lift2Busy:0, diverterBusy:0, pendingDivert:null,
+    counts:{ok:0, ng:0}, triggerCount:0, runningMs:0,
+    forcedNg:[false,false,false,false],
+    slots:[null,null,null,null], nextPalletId:1, prevAdvanceCond:false, log:[],
+  };
+}
+function spawnPallet(S){ return { id:S.nextPalletId++, ngCum:false }; }
+
+function tick(S){
+  S.tickCount++;
+  const healthyNow = !S.eStopTripped;
+  if(!healthyNow) S.faultLatched = true;
+  if(S.resetPressed && healthyNow) S.faultLatched = false;
+  S.safetyOK = healthyNow && !S.faultLatched;
+  S.resetPressed = false;
+
+  if(S.startPressed && S.safetyOK && S.autoMode) S.running = true;
+  S.startPressed = false;
+  if(S.stopPressed || S.faultLatched || !S.safetyOK || !S.autoMode) S.running = false;
+  S.stopPressed = false;
+
+  for(let i=0;i<4;i++){
+    const slot = S.slots[i];
+    if(!slot) continue;
+    slot.t++;
+    switch(slot.state){
+      case 'IDLE': if(S.running){slot.state='PICKING'; slot.t=0;} break;
+      case 'PICKING': if(slot.t>=CONST.PICK_CONFIRM_T){slot.state='PRESENTING'; slot.t=0;} break;
+      case 'PRESENTING': if(slot.t>=CONST.PRESENT_MOTION_T){slot.state='SETTLING'; slot.t=0;} break;
+      case 'SETTLING':
+        if(slot.t>=CONST.SETTLE_T){slot.state='TRIGGERED'; slot.t=0; slot.flash=true; S.triggerCount++;}
+        break;
+      case 'TRIGGERED': slot.flash=false; if(slot.t>=CONST.CAPTURE_T){slot.state='RESULT_WAIT'; slot.t=0;} break;
+      case 'RESULT_WAIT':
+        if(slot.t>=CONST.RESULT_T){
+          const forced = S.forcedNg[i];
+          const isNg = forced || (Math.random() < CONST.NG_PROBABILITY);
+          slot.lastResult = isNg ? 'NG' : 'OK';
+          if(isNg) slot.pallet.ngCum = true;
+          if(forced) S.forcedNg[i] = false;
+          S.log.push({type:'result', station:i+1, result:slot.lastResult, forced});
+          slot.state='PLACING'; slot.t=0;
+        }
+        break;
+      case 'PLACING': if(slot.t>=CONST.PLACE_MOTION_T){slot.state='DONE'; slot.t=0;} break;
+      case 'DONE': break;
+    }
+  }
+
+  const ready=[0,1,2,3].map(i => !S.slots[i] || S.slots[i].state==='DONE');
+  const rawAdvanceCond = S.running && ready[0]&&ready[1]&&ready[2]&&ready[3] && S.lift1Busy===0 && S.lift2Busy===0;
+  const advance = rawAdvanceCond && !S.prevAdvanceCond;
+  S.prevAdvanceCond = rawAdvanceCond;
+
+  if(advance){
+    const exiting = S.slots[3];
+    S.slots[3]=S.slots[2]; S.slots[2]=S.slots[1]; S.slots[1]=S.slots[0];
+    S.slots[0] = {state:'IDLE', t:0, pallet:spawnPallet(S)};
+    for(let i=1;i<4;i++){ if(S.slots[i]){ S.slots[i].state='IDLE'; S.slots[i].t=0; S.slots[i].lastResult=null; } }
+    S.lift1Busy = CONST.LIFT_T; S.lift2Busy = CONST.LIFT_T;
+    if(exiting){
+      if(exiting.pallet.ngCum){ S.diverterBusy = CONST.DIVERT_T; S.pendingDivert = exiting.pallet; }
+      else { S.counts.ok++; S.log.push({type:'pack', id:exiting.pallet.id}); }
+    }
+  }
+
+  if(S.lift1Busy>0) S.lift1Busy--;
+  if(S.lift2Busy>0) S.lift2Busy--;
+  if(S.diverterBusy>0){
+    S.diverterBusy--;
+    if(S.diverterBusy===0 && S.pendingDivert){
+      S.counts.ng++;
+      S.log.push({type:'reject', id:S.pendingDivert.id});
+      S.pendingDivert=null;
+    }
+  }
+  if(S.log.length>50) S.log.splice(0, S.log.length-50);
+}
+
+// ===================================================================
+// UI wiring
+// ===================================================================
+let S = makeState();
+let paused = false;
+let speed = 1;
+let timer = null;
+let lastLoopTs = null;
+
+// ===================================================================
+// Live PLC bridge (ws://localhost:8765) -- optional. When connected,
+// S is driven entirely from the bridge's "state" messages (see
+// applyBridgeState below) instead of the local tick(); button clicks
+// send "cmd" messages to the bridge instead of mutating S directly.
+// Falls back to the offline demo automatically on any disconnect/error.
+// ===================================================================
+const STATE_NAMES = ['IDLE','PICKING','PRESENTING','SETTLING','TRIGGERED','RESULT_WAIT','PLACING','DONE'];
+let liveSocket = null, liveMode = false;
+let liveLastAdvanceCount = null, liveSlotIds = [null,null,null,null], liveLastMsgTs = null;
+
+function applyBridgeState(msg){
+  const now = performance.now();
+  if(liveLastMsgTs!==null && msg.running) S.runningMs += (now - liveLastMsgTs);
+  liveLastMsgTs = now;
+
+  S.safetyOK = msg.safetyOK;
+  S.faultLatched = msg.faultLatched;
+  S.eStopTripped = !!msg.estopTripped;
+  S.running = msg.running;
+  S.autoMode = msg.autoMode;
+  S.lift1Busy = msg.lift1Busy ? 1 : 0;
+  S.lift2Busy = msg.lift2Busy ? 1 : 0;
+  S.diverterBusy = msg.diverterBusy ? 1 : 0;
+  S.triggerCount = msg.triggerCount;
+  S.counts.ok = msg.counts.ok;
+  S.counts.ng = msg.counts.ng;
+
+  // advance detection, purely to keep each pallet's dot identity stable
+  // across polls so the CSS transition animates smoothly -- the REAL
+  // decision data (state, result, cumulative NG flag) always comes
+  // straight from the bridge's latest message, never guessed locally.
+  if(liveLastAdvanceCount===null) liveLastAdvanceCount = msg.advanceCount;
+  let shifts = msg.advanceCount - liveLastAdvanceCount;
+  if(shifts < 0 || shifts > 4) shifts = 0; // bridge/PLCSIM restarted -- don't replay a bogus gap
+  for(let k=0;k<shifts;k++){
+    liveSlotIds = [S.nextPalletId++, liveSlotIds[0], liveSlotIds[1], liveSlotIds[2]];
+  }
+  liveLastAdvanceCount = msg.advanceCount;
+
+  for(let i=0;i<4;i++){
+    const st = msg.stations[i];
+    if(st.state===0 && liveSlotIds[i]===null){ S.slots[i] = null; continue; }
+    if(liveSlotIds[i]===null) liveSlotIds[i] = S.nextPalletId++;
+    if(!S.slots[i] || S.slots[i].pallet.id !== liveSlotIds[i]){
+      S.slots[i] = { state:'IDLE', t:0, pallet:{id:liveSlotIds[i], ngCum:false}, lastResult:null };
+    }
+    S.slots[i].state = STATE_NAMES[st.state] || 'IDLE';
+    S.slots[i].pallet.ngCum = !!msg.slots[i];
+    S.slots[i].lastResult = st.lastResult===1 ? 'OK' : (st.lastResult===2 ? 'NG' : null);
+    S.slots[i].flash = (st.state===4);
+  }
+
+  render();
+}
+
+// Single source of truth for the "am I really talking to the PLC?" indicator:
+// the big LED pill next to the Connect button, and the small header chip.
+// 'demo' | 'connecting' | 'live' | 'error' — never inferred from timing, only from
+// the WebSocket's own onopen/onerror/onclose events.
+function setPlcLed(stateName){
+  const t = T();
+  const led = $('plcLed'), txt = $('plcLedTxt'), chip = $('chipLive');
+  led.className = 'plc-led' + (stateName==='demo' ? ' demo' : ' '+stateName);
+  chip.className = 'chip' + (stateName==='live' ? ' live' : stateName==='connecting' ? ' connecting' : stateName==='error' ? ' plcerr' : ' demo');
+  const chipTxt = $('chipLiveTxt');
+  if(stateName==='demo'){ txt.textContent = t.ledDemo; chipTxt.textContent = t.demo; }
+  else if(stateName==='connecting'){ txt.textContent = t.ledConnecting; chipTxt.textContent = t.ledConnecting; }
+  else if(stateName==='live'){ txt.textContent = t.ledLive; chipTxt.textContent = t.live; }
+  else { txt.textContent = t.ledError; chipTxt.textContent = t.ledError; }
+}
+
+function updatePlcUi(){
+  const t = T();
+  $('btnPlcConnect').textContent = liveMode ? t.disconnectPlc : t.connectPlc;
+  $('btnPlcConnect').classList.toggle('live', liveMode);
+  setPlcLed(liveMode ? 'live' : 'demo');
+}
+
+function connectPlc(){
+  $('plcStatus').textContent = T().connecting;
+  $('plcStatus').className = 'plcstatus';
+  setPlcLed('connecting');
+  try{
+    liveSocket = new WebSocket('ws://localhost:8765');
+  } catch(e){
+    $('plcStatus').textContent = T().connectFailed;
+    $('plcStatus').className = 'plcstatus err';
+    setPlcLed('error');
+    return;
+  }
+  liveSocket.onopen = ()=>{
+    liveMode = true;
+    liveLastAdvanceCount = null;
+    liveSlotIds = [null,null,null,null];
+    liveLastMsgTs = null;
+    uiTokens.forEach(tok=>tok.el.remove());
+    uiTokens.clear();
+    prevSlotsSnap = [null,null,null,null];
+    $('plcStatus').textContent = '';
+    updatePlcUi(); // -> setPlcLed('live')
+  };
+  liveSocket.onmessage = (ev)=>{
+    try{
+      const msg = JSON.parse(ev.data);
+      if(msg.type==='state') applyBridgeState(msg);
+    } catch(e){ /* ignore a malformed frame, keep the connection */ }
+  };
+  liveSocket.onerror = ()=>{
+    $('plcStatus').textContent = T().connectFailed;
+    $('plcStatus').className = 'plcstatus err';
+    setPlcLed('error');
+  };
+  liveSocket.onclose = ()=>{
+    const wasLive = liveMode;
+    liveMode = false;
+    liveSocket = null;
+    updatePlcUi(); // -> setPlcLed('demo')
+    if(wasLive){
+      $('plcStatus').textContent = T().liveDisconnected;
+      $('plcStatus').className = 'plcstatus err';
+      setPlcLed('error');
+      lastLoopTs = performance.now(); // resume the offline demo cleanly, no time-jump
+    }
+  };
+}
+function disconnectPlc(){
+  if(liveSocket) liveSocket.close();
+}
+function sendPlcCmd(obj){
+  if(liveSocket && liveSocket.readyState===1) liveSocket.send(JSON.stringify(Object.assign({type:'cmd'}, obj)));
+}
+
+const $ = (id)=>document.getElementById(id);
+const mainLine = $('mainLine');
+
+// The native horizontal scrollbar is hidden (CSS, .line::-webkit-scrollbar) because it
+// looked out of place against the rest of the flat UI. Click-drag keeps the line scrollable
+// without it (trackpad/shift+wheel still work natively too). A tiny movement threshold
+// keeps ordinary button clicks (Force NG, etc.) working unaffected.
+(function(){
+  let dragging=false, startX=0, startScroll=0;
+  mainLine.addEventListener('mousedown', (e)=>{ dragging=true; startX=e.clientX; startScroll=mainLine.scrollLeft; });
+  window.addEventListener('mousemove', (e)=>{
+    if(!dragging) return;
+    mainLine.scrollLeft = startScroll - (e.clientX - startX);
+  });
+  window.addEventListener('mouseup', ()=>{ dragging=false; });
+})();
+
+function buildLine(){
+  mainLine.innerHTML = '';
+  function addNode(html, extraClass){
+    const d = document.createElement('div');
+    d.className = 'node' + (extraClass? ' '+extraClass : '');
+    d.innerHTML = html;
+    mainLine.appendChild(d);
+    return d;
+  }
+  function addBelt(){
+    const b = document.createElement('div');
+    b.className = 'belt';
+    mainLine.appendChild(b);
+  }
+  const nLift1 = addNode('<div class="ttl" id="lift1ttl">LIFT #1</div><div class="sub" id="lift1sub">entry — idle</div>', 'lift');
+  nLift1.id = 'nodeLift1';
+  addBelt();
+  for(let i=0;i<4;i++){
+    const n = addNode(
+      '<div class="ttl" id="stName'+i+'">Station '+(i+1)+'</div>'+
+      '<div class="sub" id="stSub'+i+'"></div>'+
+      '<div class="cam" id="cam'+i+'"></div>'+
+      '<span class="state-pill" id="pill'+i+'">IDLE</span>'+
+      '<div class="pallet empty" id="pallet'+i+'">—</div>'+
+      '<div class="vac" id="vac'+i+'"><span class="d"></span><span id="vacLbl'+i+'">vacuum</span></div>'+
+      '<button class="forceBtn" id="force'+i+'">Force NG</button>'
+    );
+    n.id = 'nodeSt'+i;
+    addBelt();
+  }
+  const nExit = addNode(
+    '<div class="exitbox good" id="exitGood"><div class="ttl" data-i18n="exitGoodTtl">G 良品</div><div class="sub" id="goodSub">—</div></div>'+
+    '<div class="exitbox bad" id="exitNgBox"><div class="ttl" data-i18n="exitNgTtl">NG 不良品</div><div class="sub" id="ngSub">—</div></div>',
+    'exitstack'
+  );
+  nExit.id = 'nodeExit';
+  addBelt();
+  const nLift2 = addNode('<div class="ttl" id="lift2ttl">LIFT #2</div><div class="sub" id="lift2sub">exit — idle</div>', 'lift');
+  nLift2.id = 'nodeLift2';
+
+  for(let i=0;i<4;i++){
+    $('force'+i).addEventListener('click', ()=>{
+      if(liveMode){
+        sendPlcCmd({cmd:'forceNg', station:i+1});
+        const btn = $('force'+i);
+        btn.classList.add('armed');
+        setTimeout(()=>btn.classList.remove('armed'), 1500); // momentary ack; the bridge consumes it silently
+      } else {
+        S.forcedNg[i] = !S.forcedNg[i]; render();
+      }
+    });
+  }
+}
+buildLine();
+
+// ===================================================================
+// Traveling dot tokens -- purely visual, derived from S each render().
+// One dot per pallet currently on the line, appearing at LIFT #1,
+// sliding station to station, then at the exit splitting into one of
+// three paths: the NG diverter, manual packing, or (after a short
+// pause at whichever it reached) the lower return channel carrying
+// the now-empty pallet carrier back to LIFT #1 to start again.
+// ===================================================================
+const uiTokens = new Map();      // palletId -> {el}
+let prevSlotsSnap = [null,null,null,null];
+
+function anchorIn(container, el, raise){
+  // position (relative to `container`, which must be the dot's offsetParent)
+  // centered horizontally over `el`, hovering just above it on a shared rail
+  let x = 0, y = 0, node = el;
+  while(node && node !== container){ x += node.offsetLeft; y += node.offsetTop; node = node.offsetParent; }
+  return { x: x + el.offsetWidth/2 - 6, y: y + (raise ? -10 : el.offsetHeight/2 - 6) };
+}
+
+function placeToken(tok, a, animate){
+  if(!animate){ tok.el.style.transition = 'none'; }
+  tok.el.style.left = a.x + 'px';
+  tok.el.style.top = a.y + 'px';
+  if(!animate){ void tok.el.offsetWidth; tok.el.style.transition = ''; }
+}
+
+function ensureLineToken(id){
+  let tok = uiTokens.get(id);
+  if(!tok){
+    const el = document.createElement('div');
+    el.className = 'token';
+    el.style.opacity = '0';
+    mainLine.appendChild(el);
+    tok = { el };
+    uiTokens.set(id, tok);
+    placeToken(tok, anchorIn(mainLine, $('nodeLift1'), true), false);
+    requestAnimationFrame(()=>{ el.style.opacity = '1'; });
+  }
+  return tok;
+}
+
+function spawnReturnToken(){
+  const el = document.createElement('div');
+  el.className = 'token carrier';
+  mainLine.parentElement.appendChild(el);
+  const track = $('retTrack');
+  const plant = mainLine.parentElement;
+  let tx = 0, ty = 0, node = track;
+  while(node && node !== plant){ tx += node.offsetLeft; ty += node.offsetTop; node = node.offsetParent; }
+  el.style.transition = 'none';
+  el.style.left = (tx + track.offsetWidth - 10) + 'px';
+  el.style.top = (ty - 3) + 'px';
+  void el.offsetWidth;
+  el.style.transition = 'left .8s linear, opacity .25s ease';
+  requestAnimationFrame(()=>{ el.style.left = tx + 'px'; });
+  setTimeout(()=>{ el.style.opacity = '0'; setTimeout(()=>el.remove(), 260); }, 820);
+}
+
+function updateTokens(){
+  const currentIds = [0,1,2,3].map(i => S.slots[i] ? S.slots[i].pallet.id : null);
+
+  // a pallet that was in the last (exit) position and is no longer anywhere
+  // on the line just departed -- slide its own dot straight into whichever
+  // classifier box (G or NG) it actually earned, then recirculate
+  if(prevSlotsSnap[3] && !currentIds.includes(prevSlotsSnap[3].id)){
+    const tok = uiTokens.get(prevSlotsSnap[3].id);
+    if(tok){
+      uiTokens.delete(prevSlotsSnap[3].id);
+      const wasNg = prevSlotsSnap[3].ngCum;
+      const destEl = wasNg ? $('exitNgBox') : $('exitGood');
+      placeToken(tok, anchorIn(mainLine, destEl, true), true);
+      if(!wasNg){
+        $('exitGood').classList.add('flash');
+        setTimeout(()=>$('exitGood').classList.remove('flash'), 500);
+      }
+      setTimeout(()=>{ tok.el.remove(); spawnReturnToken(); }, 400);
+    }
+  }
+
+  for(let i=0;i<4;i++){
+    const slot = S.slots[i];
+    if(!slot) continue;
+    const tok = ensureLineToken(slot.pallet.id);
+    placeToken(tok, anchorIn(mainLine, $('nodeSt'+i), true), true);
+    tok.el.classList.toggle('bad', !!slot.pallet.ngCum);
+  }
+
+  prevSlotsSnap = [0,1,2,3].map(i => S.slots[i] ? {id:S.slots[i].pallet.id, ngCum:S.slots[i].pallet.ngCum} : null);
+}
+
+function pillClass(state){
+  switch(state){
+    case 'PICKING': case 'PRESENTING': return 'busy';
+    case 'SETTLING': case 'TRIGGERED': return 'trig';
+    case 'RESULT_WAIT': return 'wait';
+    case 'PLACING': return 'busy';
+    case 'DONE': return 'done';
+    default: return '';
+  }
+}
+
+function fmtHMS(ms){
+  const s = Math.floor(ms/1000);
+  const h = Math.floor(s/3600), m = Math.floor((s%3600)/60), ss = s%60;
+  const p = (n)=> String(n).padStart(2,'0');
+  return p(h)+':'+p(m)+':'+p(ss);
+}
+
+function applyStaticI18n(){
+  const t = T();
+  document.documentElement.lang = (lang==='zh') ? 'zh' : 'en';
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const key = el.getAttribute('data-i18n');
+    if(t[key] !== undefined) el.textContent = t[key];
+  });
+  $('langZh').classList.toggle('active', lang==='zh');
+  $('langEn').classList.toggle('active', lang==='en');
+  for(let i=0;i<4;i++){
+    $('stName'+i).textContent = t.stationNames[i];
+    $('stSub'+i).textContent = t.stationSubs[i];
+    $('vacLbl'+i).textContent = (lang==='zh') ? '真空' : 'vacuum';
+  }
+  $('lift1ttl').textContent = t.lift1;
+  $('lift2ttl').textContent = t.lift2;
+}
+
+function render(){
+  const t = T();
+
+  updateTokens();
+
+  const chipSafety = $('chipSafety');
+  chipSafety.className = 'chip ' + (S.safetyOK ? 'good' : 'bad');
+  chipSafety.children[1].textContent = S.safetyOK ? t.safetyOk : (S.faultLatched ? t.safetyTrip : t.safetyDash);
+
+  const chipRun = $('chipRun');
+  chipRun.className = 'chip ' + (S.running ? 'run' : 'stopped');
+  chipRun.children[1].textContent = S.running ? t.running : t.stopped;
+
+  const chipMode = $('chipMode');
+  chipMode.className = 'chip ' + (S.autoMode ? 'modeAuto' : 'modeManual');
+  chipMode.children[1].textContent = t.mode + (S.autoMode ? t.auto : t.manual);
+
+  $('btnEstop').classList.toggle('tripped', S.eStopTripped);
+  $('lblEstop').textContent = S.eStopTripped ? t.estopRel : t.estopTrip;
+
+  // While the E-Stop is latched, Reset and Start cannot do anything real yet
+  // (Reset only clears the fault once eStopTripped is false; Start needs safetyOK).
+  // Disabling them + a visible hint prevents "I pressed Reset/Start and nothing happened"
+  // confusion — matches a real mushroom E-Stop that must be twisted/pulled out first.
+  $('btnReset').disabled = S.eStopTripped;
+  $('btnStart').disabled = S.eStopTripped;
+  $('panelHint').classList.toggle('show', S.eStopTripped);
+
+  $('modeTrack').classList.toggle('auto', S.autoMode);
+  $('modeLbl').textContent = S.autoMode ? t.auto : t.manual;
+
+  $('lift1sub').textContent = S.lift1Busy>0 ? t.entryBusy : t.entryIdle;
+  $('lift2sub').textContent = S.lift2Busy>0 ? t.exitBusy : t.exitIdle;
+
+  for(let i=0;i<4;i++){
+    const slot = S.slots[i];
+    const pill = $('pill'+i);
+    const pallet = $('pallet'+i);
+    const vac = $('vac'+i);
+    const cam = $('cam'+i);
+    const forceBtn = $('force'+i);
+
+    pill.textContent = slot ? t.states[slot.state] : t.states.EMPTY;
+    pill.className = 'state-pill ' + (slot? pillClass(slot.state) : '');
+
+    if(slot){
+      pallet.classList.remove('empty');
+      pallet.textContent = '#'+slot.pallet.id;
+      pallet.className = 'pallet' + (slot.lastResult==='NG' || slot.pallet.ngCum ? ' ng' : (slot.lastResult==='OK' ? ' ok':''));
+    } else {
+      pallet.className = 'pallet empty';
+    }
+
+    const vacuumOn = !!slot && slot.state!=='IDLE' && slot.state!=='DONE' && S.safetyOK;
+    vac.classList.toggle('on', vacuumOn);
+    cam.classList.toggle('flash', !!slot && !!slot.flash && S.safetyOK);
+    if(!liveMode){
+      // in live mode the force-NG click handler drives this button's
+      // "armed" feedback itself (see buildLine()) -- the bridge consumes
+      // the force silently server-side, there is no S.forcedNg to read
+      forceBtn.classList.toggle('armed', S.forcedNg[i]);
+      forceBtn.textContent = S.forcedNg[i] ? t.armed : t.forceNg;
+    }
+  }
+
+  const diverting = S.diverterBusy>0;
+  $('exitNgBox').classList.toggle('active', diverting);
+  $('ngSub').textContent = diverting ? t.diverting : t.idleWord;
+  $('goodSub').textContent = t.packedLabel(S.counts.ok);
+
+  $('retTrack').classList.toggle('live', S.running);
+  document.querySelectorAll('.belt').forEach(b=>b.classList.toggle('live', S.running));
+
+  const map = [['pc1-1',0],['pc1-2',1],['pc2-3',2],['pc1-4',3]];
+  map.forEach(([elId, idx])=>{
+    const row = $(elId);
+    $(elId+'-lbl').textContent = t.pcLabels[idx];
+    const slot = S.slots[idx];
+    const label = slot ? (slot.lastResult || t.states[slot.state]) : t.states.EMPTY;
+    row.querySelector('span:last-child').textContent = label;
+    row.className = 'row' + (slot && slot.lastResult==='NG' ? ' ng' : (slot && slot.lastResult==='OK' ? ' ok' : ''));
+  });
+
+  const logBox = $('logBox');
+  logBox.innerHTML = S.log.slice(-30).reverse().map(e=>{
+    let text;
+    if(e.type==='result') text = t.logResult(e.station, e.result, e.forced);
+    else if(e.type==='pack') text = t.logPack(e.id);
+    else text = t.logReject(e.id);
+    return '<div>'+text+'</div>';
+  }).join('');
+
+  // ---- stats ----
+  $('statCam').textContent = S.triggerCount;
+  $('statGood').textContent = S.counts.ok;
+  $('statBad').textContent = S.counts.ng;
+  const total = S.counts.ok + S.counts.ng;
+  $('statRate').textContent = total>0 ? Math.round(S.counts.ok/total*100)+'%' : '—';
+  const hours = S.runningMs/3600000;
+  $('statUph').textContent = hours>0.0005 ? Math.round(S.counts.ok/hours) : 0;
+  $('statUptime').textContent = fmtHMS(S.runningMs);
+}
+
+// ---- controls ----
+$('btnEstop').addEventListener('click', ()=>{
+  if(liveMode){ sendPlcCmd({cmd:'estop'}); } else { S.eStopTripped = !S.eStopTripped; render(); }
+});
+$('btnReset').addEventListener('click', ()=>{
+  if(liveMode){ sendPlcCmd({cmd:'reset'}); } else { S.resetPressed = true; }
+});
+$('btnStop').addEventListener('click', ()=>{
+  if(liveMode){ sendPlcCmd({cmd:'stop'}); } else { S.stopPressed = true; }
+});
+$('btnStart').addEventListener('click', ()=>{
+  if(liveMode){ sendPlcCmd({cmd:'start'}); } else { S.startPressed = true; }
+});
+$('modeTrack').addEventListener('click', ()=>{
+  if(liveMode){ sendPlcCmd({cmd:'mode', auto: !S.autoMode}); } else { S.autoMode = !S.autoMode; render(); }
+});
+$('btnLight').addEventListener('click', ()=>{ $('ledLight').classList.toggle('on'); });
+
+$('btnPause').addEventListener('click', ()=>{
+  paused = !paused;
+  $('btnPause').textContent = paused ? T().pauseOn : T().pause;
+});
+$('btnReload').addEventListener('click', ()=>{
+  if(liveMode) return; // resetting here would only reset the local mirror, not the real PLC -- use its own RESET button instead
+  S = makeState();
+  lastLoopTs = performance.now();
+  uiTokens.forEach(tok=>tok.el.remove());
+  uiTokens.clear();
+  prevSlotsSnap = [null,null,null,null];
+  // sweep any branch/return dots still mid-transit (their own setTimeouts will
+  // still fire harmlessly on detached elements, calling .remove() again is a no-op)
+  document.querySelectorAll('.token.good, .token.bad, .token.carrier').forEach(el=>el.remove());
+  seed();
+  render();
+});
+$('speed').addEventListener('input', (e)=>{
+  speed = parseFloat(e.target.value);
+  $('speedLbl').textContent = speed.toFixed(1)+'×';
+});
+$('langZh').addEventListener('click', ()=>{ lang='zh'; applyStaticI18n(); updatePlcUi(); render(); });
+$('langEn').addEventListener('click', ()=>{ lang='en'; applyStaticI18n(); updatePlcUi(); render(); });
+
+function seed(){
+  // start the demo already alive: safety healthy, AUTO, running, a couple
+  // of pallets already mid-line, so the page is never a blank shell.
+  S.autoMode = true;
+  S.startPressed = true;
+  tick(S);
+  S.startPressed = true;
+  for(let i=0;i<40;i++) tick(S);
+}
+seed();
+applyStaticI18n();
+updatePlcUi();
+render();
+
+const BASE_MS = 220;
+lastLoopTs = performance.now();
+function loop(){
+  const now = performance.now();
+  const dt = now - lastLoopTs;
+  lastLoopTs = now;
+  if(!paused && !liveMode){
+    if(S.running) S.runningMs += dt;
+    const steps = speed>=1 ? Math.round(speed) : 1;
+    for(let i=0;i<steps;i++) tick(S);
+    render();
+  }
+  const interval = speed<1 ? BASE_MS/speed : BASE_MS;
+  timer = setTimeout(loop, interval);
+}
+loop();
+
+})();
+</script>
+</body>
+</html>
